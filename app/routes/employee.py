@@ -43,6 +43,12 @@ def new_leave():
         )
         db.session.add(leave)
         db.session.commit()
+        log_action(
+            "leave.submit",
+            "succcess",
+            object_type="leave_request",
+            object_id=str(leave.id),
+        )
         flash("Pengajuan cuti terkirim.")
         return redirect(url_for("home"))
     return render_template("leave_form.html", form=form)
