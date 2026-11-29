@@ -3,6 +3,7 @@ from flask_login import current_user
 
 from app import db
 from app.utils.decorators import role_required
+from app.utils.audit import log_action
 from app.models import LeaveRequest
 
 admin_bp = Blueprint("admin", __name__)
@@ -28,11 +29,31 @@ def approve_leave(leave_id):
     if leave is None:
         abort(404)
     if leave.user_id == current_user.id:
+        log_action(
+            "leave.approve",
+            "denied",
+            object_type="leave_request",
+            object_id=str(leave.id),
+            reason_code="self_approval",
+        )
         abort(403)
     if leave.status != "pending":
+        log_action(
+            "leave.approve",
+            "denied",
+            object_type="leave_request",
+            object_id=str(leave.id),
+            reason_code="not_pending",
+        )
         flash("Pengajuan ini sudah diproses.")
         return redirect(url_for("admin.list_leaves"))
     leave.status = "approved"
     db.session.commit()
+    log_action(
+        "leave.approve",
+        "success",
+        object_type="leave_request",
+        object_id=str(leave.id),
+    )
     flash("Pengajuan cuti disetujui.")
     return redirect(url_for("admin.list_leaves"))
