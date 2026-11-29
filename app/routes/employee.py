@@ -1,9 +1,10 @@
-from flask import Blueprint, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
 from app import db
 from app.forms import LeaveForm
 from app.models import LeaveRequest, Payslip
+from app.utils.audit import log_action
 
 employee_bp = Blueprint("employee", __name__)
 
@@ -13,7 +14,19 @@ employee_bp = Blueprint("employee", __name__)
 def payslip(payslip_id):
     slip = Payslip.query.filter_by(
         id=payslip_id, user_id=current_user.id
-    ).first_or_404()
+    ).first()
+    if slip is None:
+        log_action(
+            "payslip.read",
+            "denied",
+            object_type="payslip",
+            object_id=str(payslip_id),
+            reason_code="not_found_or_not_owner",
+        )
+        abort(404)
+    log_action(
+        "payslip.read", "success", object_type="payslip", object_id=str(slip.id)
+    )
     return f"Payslip {slip.period}: {slip.amount}"
 
 
