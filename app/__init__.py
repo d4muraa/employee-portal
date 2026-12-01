@@ -5,6 +5,7 @@ from flask import Flask, render_template
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
+from app.config import Config
 
 load_dotenv()
 
@@ -12,16 +13,14 @@ db = SQLAlchemy()
 login_manager = LoginManager()
 csrf = CSRFProtect()
 
-def create_app():
+def create_app(config_class=Config):
     app = Flask(__name__)
+    app.config.from_object(config_class)
     
-    secret_key = os.environ.get("SECRET_KEY")
-    if not secret_key:
+    if not app.config.get("SECRET_KEY"):
         raise RuntimeError(
             "SECRET_KEY is not set. Copy .env.example to .env and fill it in."
         )
-    app.config["SECRET_KEY"] = secret_key
-    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///portal.db"
     
     db.init_app(app)
     login_manager.init_app(app)
