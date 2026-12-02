@@ -20,3 +20,9 @@ def test_hr_can_view_all_payslips(client, make_user, make_payslip):
     client.post("/login", data={"username": "hr1", "password": "pw12345"})
     response = client.get("/hr/payslips")
     assert response.status_code == 200
+
+def test_admin_cannot_view_all_payslips(client, make_user):
+    make_user("root", "pw12345", "admin")
+    client.post("/login", data={"username": "root", "password": "pw12345"})
+    response = client.get("/hr/payslips")
+    assert response.status_code == 403
