@@ -1,0 +1,7 @@
+def test_employee_cannot_read_other_payslip(client, make_user, make_payslip):
+    make_user("budi", "pw12345", "employee")
+    make_user("sari", "pw12345", "employee")
+    slip_id = make_payslip("sari")
+    client.post("/login", data={"username": "budi", "password": "pw12345"})
+    response = client.get(f"/payslip/{slip_id}")
+    assert response.status_code == 404
