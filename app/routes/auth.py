@@ -1,6 +1,7 @@
 from flask import Blueprint, flash, redirect, render_template, url_for
 from flask_login import login_user, login_required, logout_user
 
+from app import limiter
 from app.models import User
 from app.utils.audit import log_action
 from app.forms import LoginForm
@@ -8,6 +9,7 @@ from app.forms import LoginForm
 auth_bp = Blueprint("auth", __name__)
 
 @auth_bp.route("/login", methods=["GET", "POST"])
+@limiter.limit("5 per 10 minutes", methods=["POST"])
 def login():
     form = LoginForm()
     if form.validate_on_submit():
