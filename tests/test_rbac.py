@@ -7,3 +7,9 @@ def test_employee_cannot_acces_admini(client, make_user):
     client.post("/login", data={"username": "budi", "password": "pw12345"})
     response = client.get("/admin")
     assert response.status_code == 403
+
+def test_admin_can_access_admin(client, make_user):
+    make_user("root", "pw12345", "admin")
+    client.post("/login", data={"username": "root", "password": "pw12345"})
+    response = client.get("/admin")
+    assert response.status_code == 200
