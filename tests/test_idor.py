@@ -12,3 +12,11 @@ def test_employee_can_read_own_payslip(client, make_user, make_payslip):
     client.post("/login", data={"username": "sari", "password": "pw12345"})
     response = client.get(f"/payslip/{slip_id}")
     assert response.status_code == 200
+
+def test_hr_can_view_all_payslips(client, make_user, make_payslip):
+    make_user("hr1", "pw12345", "hr")
+    make_user("sari", "pw12345", "employee")
+    make_payslip("sari")
+    client.post("/login", data={"username": "hr1", "password": "pw12345"})
+    response = client.get("/hr/payslips")
+    assert response.status_code == 200

@@ -38,8 +38,12 @@ def create_app(config_class=Config):
     
     from app.routes.auth import auth_bp
     app.register_blueprint(auth_bp)
+    
     from app.routes.admin import admin_bp
     app.register_blueprint(admin_bp)
+    
+    from app.routes.hr import hr_bp
+    app.register_blueprint(hr_bp)
     
     from app.routes.employee import employee_bp
     app.register_blueprint(employee_bp)
