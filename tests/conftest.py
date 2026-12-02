@@ -1,6 +1,6 @@
 import pytest
 from app import create_app, db
-from app.models import User
+from app.models import User, Payslip
 from app.config import TestingConfig
 
 @pytest.fixture
@@ -19,4 +19,15 @@ def make_user(app):
             user.set_password(password)
             db.session.add(user)
             db.session.commit()
+    return _make
+
+@pytest.fixture
+def make_payslip(app):
+    def _make(username, period="2026-11", amount=5000000):
+        with app.app_context():
+            user = User.query.filter_by(username=username).first()
+            slip = Payslip(user_id=user.id, period=period, amount=amount)
+            db.session.add(slip)
+            db.session.commit()
+            return slip.id
     return _make
