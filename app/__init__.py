@@ -36,8 +36,9 @@ def create_app(config_class=Config):
     
     from app import models
     
-    with app.app_context():
-        db.create_all()
+    if app.config.get("TESTING"):
+        with app.app_context():
+            db.create_all()
     
     from app.routes.auth import auth_bp
     app.register_blueprint(auth_bp)
