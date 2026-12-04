@@ -23,7 +23,7 @@ def list_leaves():
 
 
 @admin_bp.route("/admin/leaves/<int:leave_id>/approve", methods=["POST"])
-@role_required("hr", "admin")
+@role_required("hr")
 def approve_leave(leave_id):
     leave = db.session.get(LeaveRequest, leave_id)
     if leave is None:
