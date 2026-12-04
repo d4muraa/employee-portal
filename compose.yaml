@@ -14,7 +14,18 @@ services:
         timeout: 3s
         retries: 10
 
-
+    web:
+      build: .
+      depends_on:
+        db:
+          condition: service_healthy
+      environment:
+        SECRET_KEY: ${SECRET_KEY}
+        DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      networks: [app_private]
+      ports:
+        - "127.0.0.1:8000:8000"
+      command: sh -c "flask --app wsgi db upgrade && gunicorn --bind 0.0.0.0:8000 wsgi:app"
 networks:
   app_private:
 
