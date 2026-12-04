@@ -6,6 +6,8 @@ from app.utils.decorators import role_required
 from app.utils.audit import log_action
 from app.models import LeaveRequest
 
+from datetime import datetime, timezone
+
 admin_bp = Blueprint("admin", __name__)
 
 
@@ -48,6 +50,8 @@ def approve_leave(leave_id):
         flash("Pengajuan ini sudah diproses.")
         return redirect(url_for("admin.list_leaves"))
     leave.status = "approved"
+    leave.approver_id = current_user.id
+    leave.decided_at = datetime.now(timezone.utc)
     db.session.commit()
     log_action(
         "leave.approve",

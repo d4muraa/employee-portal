@@ -34,3 +34,25 @@ def test_admin_cannot_approve_leave(client, make_user, app):
     client.post("/login", data={"username": "root", "password": "pw12345"})
     response = client.post(f"/admin/leaves/{leave_id}/approve")
     assert response.status_code == 403
+
+def test_hr_approval_records_decision(client, make_user, app):
+    make_user("budi", "pw12345", "employee")
+    make_user("hr1", "pw12345", "hr")
+    with app.app_context():
+        budi = User.query.filter_by(username="budi").first()
+        leave = LeaveRequest(
+            user_id=budi.id,
+            start_date=date(2026, 12, 10),
+            end_date=date(2026, 12, 12),
+            reason="Family Gathering",
+        )
+        db.session.add(leave)
+        db.session.commit()
+        leave_id = leave.id
+    client.post("/login", data={"username": "hr1", "password": "pw12345"})
+    client.post(f"/admin/leaves/{leave_id}/approve")
+    with app.app_context():
+        saved = db.session.get(LeaveRequest, leave_id)
+        assert saved.status == "approved"
+        assert saved.approver_id is not None
+        assert saved.decided_at is not None
