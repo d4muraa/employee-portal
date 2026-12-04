@@ -27,11 +27,11 @@
                 <form method="POST" action="{{ url_for('admin.approve_leave', leave_id=leave.id) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit">Setujui</button>
+                </form>
                 <form method="POST" action="{{ url_for('admin.reject_leave', leave_id=leave.id) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="text" name="reason" placeholder="Alasan penolakan" maxlength="255" required>
                     <button type="submit">Tolak</button>
-                </form>
                 </form>
                 {% endif %}
             </td>
