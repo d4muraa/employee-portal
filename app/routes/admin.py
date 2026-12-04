@@ -90,17 +90,17 @@ def reject_leave(leave_id):
     reason = request.form.get("reason", "").strip()
     if not reason:
         flash("Alasan penolakan wajib diisi.")
-        return redirect(url_for("admiin.list_leaves"))
+        return redirect(url_for("admin.list_leaves"))
     leave.status = "rejected"
     leave.approver_id = current_user.id
     leave.decided_at = datetime.now(timezone.utc)
     leave.decision_reason = reason[:255]
     db.session.commit()
     log_action(
-        "leave.rejected",
+        "leave.reject",
         "success",
         object_type="leave_request",
         object_id=str(leave.id),
     )
-    flash("Pengajaun cuti ditolak.")
+    flash("Pengajuan cuti ditolak.")
     return redirect(url_for("admin.list_leaves"))
