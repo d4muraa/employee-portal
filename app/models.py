@@ -35,6 +35,9 @@ class LeaveRequest(db.Model):
     end_date = db.Column(db.Date, nullable=False)
     reason = db.Column(db.String(255), nullable=False)
     status = db.Column(db.String(20), nullable=False, default="pending")
+    approver_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    decided_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    decision_reason = db.Column(db.String(255), nullable=True)
 
 @login_manager.user_loader
 def load_user(user_id):
