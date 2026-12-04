@@ -74,7 +74,7 @@ def reject_leave(leave_id):
             "denied",
             object_type="leave_request",
             object_id=str(leave.id),
-            reason_code="self_desicion",
+            reason_code="self_decision",
         )
         abort(403)
     if leave.status != "pending":
