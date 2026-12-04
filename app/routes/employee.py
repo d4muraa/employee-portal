@@ -45,7 +45,7 @@ def new_leave():
         db.session.commit()
         log_action(
             "leave.submit",
-            "succcess",
+            "success",
             object_type="leave_request",
             object_id=str(leave.id),
         )

@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.venv
+venv/
+instance/
+logs/
+*.db
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+tests/
+Dockerfile
+.dockerignore
