@@ -47,4 +47,4 @@ def make_leave(app):
             db.session.add(leave)
             db.session.commit()
             return leave.id
-        return _make
+    return _make
