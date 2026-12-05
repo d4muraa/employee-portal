@@ -32,3 +32,14 @@ def test_employee_cannot_view_all_payslips(client, make_user):
     client.post("/login", data={"username": "budi", "password": "pw12345"})
     response = client.get("/hr/payslips")
     assert response.status_code == 403
+
+def test_employee_sees_only_own_payslip_list(client, make_user, make_payslip):
+    make_user("budi", "pw12345", "employee")
+    make_user("sari", "pw12345", "employee")
+    make_payslip("budi", period="2026-11")
+    make_payslip("sari", period="2026-10")
+    client.post("/login", data={"username": "budi", "password": "pw12345"})
+    response = client.get("/payslips")
+    assert response.status_code == 200
+    assert b"2026-11" in response.data
+    assert b"2026-10" not in response.data

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Slip Gaji Saya - Employee Portal{% endblock %}
+
+{% block content %}
+    <h1>Slip Gaji Saya</h1>
+    <table border="1" cellpadding="6">
+        <tr>
+            <th>Periode</th>
+            <th>Aksi</th>
+        </tr>
+        {% for slip in payslips %}
+        <tr>
+            <td>{{ slip.period }}</td>
+            <td><a href="{{ url_for('employee.payslip', payslip_id=slip.id) }}">Lihat</a></td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="2">Belum ada slip gaji.</td>
+        </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

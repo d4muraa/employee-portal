@@ -80,3 +80,13 @@ def my_profile():
         flash("Profil diperbarui.")
         return redirect(url_for("employee.my_profile"))
     return render_template("profile.html", profile=profile, form=form)
+
+@employee_bp.route("/payslips")
+@login_required
+def my_payslips():
+    payslips = (
+        Payslip.query.filter_by(user_id=current_user.id)
+        .order_by(Payslip.period.desc())
+        .all()
+    )
+    return render_template("payslip_list.html", payslips=payslips)
