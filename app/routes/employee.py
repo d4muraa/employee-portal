@@ -3,7 +3,7 @@ from flask_login import current_user, login_required
 
 from app import db
 from app.forms import LeaveForm
-from app.models import LeaveRequest, Payslip
+from app.models import EmployeeProfile, LeaveRequest, Payslip
 from app.utils.audit import log_action
 
 employee_bp = Blueprint("employee", __name__)
@@ -62,3 +62,9 @@ def my_leaves():
         .all()
     )
     return render_template("leave_mine.html", leaves=leaves)
+
+@employee_bp.route("/profile")
+@login_required
+def my_profile():
+    profile = EmployeeProfile.query.filter_by(user_id=current_user.id).first()
+    return render_template("profile.html", profile=profile)
