@@ -1,6 +1,7 @@
 import pytest
+from datetime import date
 from app import create_app, db
-from app.models import User, Payslip
+from app.models import User, Payslip, LeaveRequest
 from app.config import TestingConfig
 
 @pytest.fixture
@@ -31,3 +32,19 @@ def make_payslip(app):
             db.session.commit()
             return slip.id
     return _make
+
+@pytest.fixture
+def make_leave(app):
+    def _make(username, reason="Keperluan keluarga"):
+        with app.app_context():
+            user = User.query.filter_by(username=username).first()
+            leave = LeaveRequest(
+                user_id=user.id,
+                start_date=date(2026, 12, 10),
+                end_date=date(2026, 12, 12),
+                reason=reason,
+            )
+            db.session.add(leave)
+            db.session.commit()
+            return leave.id
+        return _make
