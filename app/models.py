@@ -39,6 +39,16 @@ class LeaveRequest(db.Model):
     decided_at = db.Column(db.DateTime(timezone=True), nullable=True)
     decision_reason = db.Column(db.String(255), nullable=True)
 
+class EmployeeProfile(db.Model):
+    __tablename__ = "employee_profiles"
+    
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id"), unique=True, nullable=False
+    )
+    display_name = db.Column(db.String(100), nullable=False)
+    department = db.Column(db.String(80), nullable=True)
+
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
