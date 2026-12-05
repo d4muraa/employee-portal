@@ -18,3 +18,8 @@ class LeaveForm(FlaskForm):
     def validate_end_date(self, field):
         if self.start_date.data and field.data < self.start_date.data:
             raise ValidationError("Tanggal selesai tidak boleh sebelum tanggal mulai.")
+
+
+class ProfileForm(FlaskForm):
+    display_name = StringField("Nama", validators=[DataRequired(), Length(max=100)])
+    submit = SubmitField("Simpan")

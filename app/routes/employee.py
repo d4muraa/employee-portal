@@ -2,7 +2,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
 from app import db
-from app.forms import LeaveForm
+from app.forms import LeaveForm, ProfileForm
 from app.models import EmployeeProfile, LeaveRequest, Payslip
 from app.utils.audit import log_action
 
@@ -63,8 +63,20 @@ def my_leaves():
     )
     return render_template("leave_mine.html", leaves=leaves)
 
-@employee_bp.route("/profile")
+@employee_bp.route("/profile", methods=["GET", "POST"])
 @login_required
 def my_profile():
     profile = EmployeeProfile.query.filter_by(user_id=current_user.id).first()
-    return render_template("profile.html", profile=profile)
+    form = ProfileForm(obj=profile)
+    if profile is not None and form.validate_on_submit():
+        profile.display_name = form.display_name.data.strip()
+        db.session.commit()
+        log_action(
+            "profile.update",
+            "success",
+            object_type="employee_profile",
+            object_id=str(profile.id),
+        )
+        flash("Profil diperbarui.")
+        return redirect(url_for("employee.my_profile"))
+    return render_template("profile.html", profile=profile, form=form)

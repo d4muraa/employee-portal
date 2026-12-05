@@ -7,6 +7,14 @@
     {% if profile %}
         <p>Nama: {{ profile.display_name }}</p>
         <p>Departemen: {{ profile.department or "-" }}</p>
+        <form method="POST" action="">
+            {{ form.hidden_tag() }}
+            <p>{{ form.display_name.label }} {{ form.display_name() }}</p>
+            {% for error in form.display_name.errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+            <p>{{ form.submit() }}</p>
+        </form>
     {% else %}
         <p>Profil belum dibuat. Hubungi HR.</p>
     {% endif %}
