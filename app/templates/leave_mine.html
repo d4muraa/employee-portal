@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Cuti Saya - Employee Portal{% endblock %}
+
+{% block content %}
+    <h1>Pengajuan Cuti Saya</h1>
+    <table border="1" cellpadding="6">
+        <tr>
+            <th>Mulai</th>
+            <th>Selesai</th>
+            <th>Alasan</th>
+            <th>Status</th>
+            <th>Catatan Keputusan</th>
+        </tr>
+        {% for leave in leaves %}
+        <tr>
+            <td>{{ leave.start_date }}</td>
+            <td>{{ leave.end_date }}</td>
+            <td>{{ leave.reason }}</td>
+            <td>{{ leave.status }}</td>
+            <td>{{ leave.decision_reason or "-" }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">Belum ada pengajuan.</td>
+        </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

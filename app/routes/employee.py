@@ -52,3 +52,13 @@ def new_leave():
         flash("Pengajuan cuti terkirim.")
         return redirect(url_for("home"))
     return render_template("leave_form.html", form=form)
+
+@employee_bp.route("/leave")
+@login_required
+def my_leaves():
+    leaves = (
+        LeaveRequest.query.filter_by(user_id=current_user.id)
+        .order_by(LeaveRequest.id.desc())
+        .all()
+    )
+    return render_template("leave_mine.html", leaves=leaves)

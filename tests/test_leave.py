@@ -79,3 +79,28 @@ def test_hr_can_reject_leave_with_reason(client, make_user, app):
         assert saved.decision_reason == "All slots are filled"
         assert saved.approver_id is not None
         assert saved.decided_at is not None
+
+def test_employee_sees_only_own_leaves(client, make_user, app):
+    make_user("budi", "pw12345", "employee")
+    make_user("sari", "pw12345", "employee")
+    with app.app_context():
+        budi = User.query.filter_by(username="budi").first()
+        sari = User.query.filter_by(username="sari").first()
+        db.session.add(LeaveRequest(
+            user_id=budi.id,
+            start_date=date(2026, 12, 10),
+            end_date=date(2026, 12, 12),
+            reason="Cuti Budi",
+        ))
+        db.session.add(LeaveRequest(
+            user_id=sari.id,
+            start_date=date(2026, 12, 15),
+            end_date=date(2026, 12, 16),
+            reason="Cuti Sari",
+        ))
+        db.session.commit()
+    client.post("/login", data={"username": "budi", "password": "pw12345"})
+    response = client.get("/leave")
+    assert response.status_code == 200
+    assert b"Cuti Budi" in response.data
+    assert b"Cuti Sari" not in response.data
