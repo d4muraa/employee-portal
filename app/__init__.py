@@ -60,14 +60,33 @@ def create_app(config_class=Config):
         return "Unauthorized", 401
     
     @app.errorhandler(403)
-    def handle_403(e):
-        log_action("authorization.denied", "denied", reason_code=403)
-        return "Forbidden", 403
-    
+    def forbidden(e):
+        log_action("authz.forbidden", "failure", reason_code="forbidden")
+        return render_template(
+            "error.html",
+            code=403,
+            title="Akses Ditolak",
+            message="Anda tidak memiliki izin untuk mengakses halaman atau aksi ini.",
+        ), 403
+
+    @app.errorhandler(404)
+    def not_found(e):
+        return render_template(
+            "error.html",
+            code=404,
+            title="Halaman Tidak Ditemukan",
+            message="Halaman yang Anda cari tidak tersedia atau telah dipindahkan.",
+        ), 404
+
     @app.errorhandler(429)
-    def handle_429(e):
-        log_action("auth.login.throttled", "denied", reason_code="rate_limit")
-        return "Too Many Requests", 429
+    def ratelimit_handler(e):
+        log_action("auth.ratelimit", "failure", reason_code="rate_limited")
+        return render_template(
+            "error.html",
+            code=429,
+            title="Terlalu Banyak Percobaan",
+            message="Anda melakukan terlalu banyak permintaan. Silakan tunggu beberapa saat sebelum mencoba lagi.",
+        ), 429
     
     @app.errorhandler(CSRFError)
     def handle_csrf_error(e):
