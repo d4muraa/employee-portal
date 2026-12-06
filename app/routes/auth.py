@@ -18,6 +18,7 @@ def login_account_key():
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 @limiter.limit("5 per 10 minutes", key_func=login_account_key, methods=["POST"])
+@limiter.limit("20 per 10 minutes", methods=["POST"])
 def login():
     form = LoginForm()
     if form.validate_on_submit():

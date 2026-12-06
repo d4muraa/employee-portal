@@ -30,7 +30,7 @@ def test_compose_no_secret_literals():
     secret_keys = ("SECRET_KEY", "PASSWORD", "POSTGRES_PASSWORD", "APP_DB_PASSWORD")
     for name, cfg in COMPOSE["services"].items():
         env = cfg.get("environment", {})
-        if isinstance(env, list):
+        if isinstance(env, dict):
             items = env.items()
         elif isinstance(env, list):
             items = (items.split("=", 1) for item in env if "=" in item)
