@@ -4,11 +4,11 @@
 
 {% block content %}
 <table>
-    <tr><th>ID</th><th>User ID</th><th>Periode</th><th>Jumlah</th></tr>
-    {% for slip in payslips %}
+    <tr><th>ID</th><th>Karyawan</th><th>Periode</th><th>Jumlah</th></tr>
+    {% for slip, display_name, username in payslips %}
     <tr>
     <td>{{ slip.id }}</td>
-    <td>{{ slip.user_id }}</td>
+    <td>{{ display_name or username }}</td>
     <td>{{ slip.period }}</td>
     <td>{{ slip.amount }}</td>
     </tr>
