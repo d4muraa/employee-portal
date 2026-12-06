@@ -7,7 +7,10 @@ from app.models import User
 from app.utils.audit import log_action
 from app.forms import LoginForm
 
+from werkzeug.security import check_password_hash, generate_password_hash
+
 auth_bp = Blueprint("auth", __name__)
+DUMMY_PASSWORD_HASH = generate_password_hash("dummy-timing-protection")
 
 def login_account_key():
     username = (request.form.get("username") or "").strip().lower()
