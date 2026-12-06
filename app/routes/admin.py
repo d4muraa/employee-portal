@@ -4,7 +4,7 @@ from flask_login import current_user
 from app import db
 from app.utils.decorators import role_required
 from app.utils.audit import log_action
-from app.models import LeaveRequest
+from app.models import LeaveRequest, User, EmployeeProfile
 
 from datetime import datetime, timezone
 
@@ -20,7 +20,13 @@ def dashboard():
 @admin_bp.route("/admin/leaves")
 @role_required("hr", "admin")
 def list_leaves():
-    leaves = LeaveRequest.query.order_by(LeaveRequest.id.desc()).all()
+    leaves = (
+        db.session.query(LeaveRequest, EmployeeProfile.display_name, User.username)
+        .join(User, LeaveRequest.user_id == User.id)
+        .outerjoin(EmployeeProfile, EmployeeProfile.user_id == User.id)
+        .order_by(LeaveRequest.id.desc())
+        .all()
+    )
     return render_template("leave_list.html", leaves=leaves)
 
 
@@ -61,6 +67,7 @@ def approve_leave(leave_id):
     )
     flash("Pengajuan cuti disetujui.")
     return redirect(url_for("admin.list_leaves"))
+
 
 @admin_bp.route("/admin/leaves/<int:leave_id>/reject", methods=["POST"])
 @role_required("hr")

@@ -7,17 +7,17 @@
     <table border="1" cellpadding="6">
         <tr>
             <th>ID</th>
-            <th>Karyawan (user_id)</th>
+            <th>Karyawan</th>
             <th>Mulai</th>
             <th>Selesai</th>
             <th>Alasan</th>
             <th>Status</th>
             <th>Aksi</th>
         </tr>
-        {% for leave in leaves %}
+        {% for leave, display_name, username in leaves %}
         <tr>
             <td>{{ leave.id }}</td>
-            <td>{{ leave.user_id }}</td>
+            <td>{{ display_name or username }}</td>
             <td>{{ leave.start_date }}</td>
             <td>{{ leave.end_date }}</td>
             <td>{{ leave.reason }}</td>
