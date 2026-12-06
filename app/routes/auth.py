@@ -22,7 +22,13 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         user = User.query.filter_by(username=form.username.data).first()
-        if user is not None and user.check_password(form.password.data):
+        if user is None:
+            check_password_hash(DUMMY_PASSWORD_HASH, form.password.data)
+            valid_password = False
+        else:
+            valid_password = user.check_password(form.password.data)
+        
+        if user is not None and valid_password:
             login_user(user)
             log_action("auth.login.success", "success")
             return redirect(url_for("home"))
