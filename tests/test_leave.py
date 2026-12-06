@@ -203,3 +203,14 @@ def test_leave_end_before_start_is_rejected(client, make_user, app):
     })
     with app.app_context():
         assert LeaveRequest.query.count() == 0
+
+def test_leave_missing_dates_is_rejected(client, make_user, app):
+    make_user("budi", "pw12345", "employee")
+    client.post("/login", data={"username": "budi", "password": "pw12345"})
+    client.post("/leave/new", data={
+        "start_date": "",
+        "end_date": "",
+        "reason": "Family Gathering",
+    })
+    with app.app_context():
+        assert LeaveRequest.query.count() == 0
