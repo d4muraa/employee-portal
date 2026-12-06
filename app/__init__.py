@@ -5,10 +5,11 @@ from flask import Flask, render_template
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
-from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import CSRFProtect, CSRFError
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from app.config import Config
+from app.utils.audit import log_action
 
 load_dotenv()
 
@@ -51,6 +52,27 @@ def create_app(config_class=Config):
     
     from app.routes.employee import employee_bp
     app.register_blueprint(employee_bp)
+    
+    
+    @app.errorhandler(401)
+    def handle_401(e):
+        log_action("auth.unauthorized", "denied", reason_code="401")
+        return "Unauthorized", 401
+    
+    @app.errorhandler(403)
+    def handle_403(e):
+        log_action("authorization.denied", "denied", reason_code=403)
+        return "Forbidden", 403
+    
+    @app.errorhandler(429)
+    def handle_429(e):
+        log_action("auth.login.throttled", "denied", reason_code="rate_limit")
+        return "Too Many Requests", 429
+    
+    @app.errorhandler(CSRFError)
+    def handle_csrf_error(e):
+        log_action("security.csrf_failed", "denied", reason_code="csrf_error")
+        return e.description, 400
     
     @app.route("/")
     def home():
