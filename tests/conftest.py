@@ -1,12 +1,15 @@
 import pytest
 from datetime import date
-from app import create_app, db
+from app import create_app, db, limiter
 from app.models import User, Payslip, LeaveRequest
 from app.config import TestingConfig
 
 @pytest.fixture
 def app():
-    return create_app(TestingConfig)
+    app = create_app(TestingConfig)
+    with app.app_context():
+        limiter.reset()
+        return app
 
 @pytest.fixture
 def client(app):

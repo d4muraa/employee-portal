@@ -225,3 +225,14 @@ def test_leave_invalid_date_format_is_rejected(client, make_user, app):
     })
     with app.app_context():
         assert LeaveRequest.query.count() == 0
+
+def test_leave_past_date_is_rejected(client, make_user, app):
+    make_user("budi", "pw12345", "employee")
+    client.post("/login", data={"username": "budi", "password": "pw12345"})
+    client.post("/leave/new", data={
+        "start_date": "2020-01-10",
+        "end_date": "2020-01-12",
+        "reason": "Family Gathering",
+    })
+    with app.app_context():
+        assert LeaveRequest.query.count() == 0
