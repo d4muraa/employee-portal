@@ -12,6 +12,8 @@ with app.app_context():
     
     if role not in ("employee", "hr", "admin"):
         raise SystemExit("Invalid role.")
+    if not password or len(password) < 8:
+        raise SystemExit("Error: Password must be at least 8 characters long.")
     
     user = User(username=username, role=role)
     user.set_password(password)

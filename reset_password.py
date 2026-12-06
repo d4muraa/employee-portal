@@ -15,6 +15,8 @@ with app.app_context():
     confirm = getpass("Repeat new password: ")
     if password != confirm:
         raise SystemExit("Passwords do not match.")
+    if not password or len(password) < 8:
+        raise SystemExit("Error: Password must be at least 8 characters long.")
     
     user.set_password(password)
     db.session.commit()
