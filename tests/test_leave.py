@@ -126,3 +126,28 @@ def test_employee_cannot_approve_leave(client, make_user, app):
         saved = db.session.get(LeaveRequest, leave_id)
         assert saved.status == "pending"
         assert saved.approver_id is None
+
+def test_employee_cannot_reject_leave(client, make_user, app):
+    make_user("budi", "pw12345", "employee")
+    make_user("sari", "pw12345", "employee")
+    with app.app_context():
+        budi = User.query.filter_by(username="budi").first()
+        leave = LeaveRequest(
+            user_id=budi.id,
+            start_date=date(2026, 12, 10),
+            end_date=date(2026, 12, 12),
+            reason="Family Gathering",
+        )
+        db.session.add(leave)
+        db.session.commit()
+        leave_id = leave.id
+    client.post("/login", data={"username": "sari", "password": "pw12345"})
+    response = client.post(
+        f"/admin/leaves/{leave_id}/reject",
+        data={"reason": "Not allowed"},
+    )
+    assert response.status_code == 403
+    with app.app_context():
+        saved = db.session.get(LeaveRequest, leave_id)
+        assert saved.status == "pending"
+        assert saved.decision_reason is None
