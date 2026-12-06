@@ -1,5 +1,6 @@
-from flask import Blueprint, flash, redirect, render_template, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import login_user, login_required, logout_user
+from flask_limiter.util import get_remote_address
 
 from app import limiter
 from app.models import User
@@ -8,8 +9,12 @@ from app.forms import LoginForm
 
 auth_bp = Blueprint("auth", __name__)
 
+def login_account_key():
+    username = (request.form.get("username") or "").strip().lower()
+    return f"acct:{username}" if username else f"ip:{get_remote_address()}"
+
 @auth_bp.route("/login", methods=["GET", "POST"])
-@limiter.limit("5 per 10 minutes", methods=["POST"])
+@limiter.limit("5 per 10 minutes", key_func=login_account_key, methods=["POST"])
 def login():
     form = LoginForm()
     if form.validate_on_submit():
