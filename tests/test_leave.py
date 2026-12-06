@@ -192,3 +192,14 @@ def test_anonymous_cannot_approve_leave(client, make_user, app):
         saved = db.session.get(LeaveRequest, leave_id)
         assert saved.status == "pending"
         assert saved.approver_id is None
+
+def test_leave_end_before_start_is_rejected(client, make_user, app):
+    make_user("budi", "pw12345", "employee")
+    client.post("/login", data={"username": "budi", "password": "pw12345"})
+    client.post("/leave/new", data={
+        "start_date": "2026-12-12",
+        "end_date": "2026-12-10",
+        "reason": "Family Gathering",
+    })
+    with app.app_context():
+        assert LeaveRequest.query.count() == 0
