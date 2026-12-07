@@ -236,3 +236,40 @@ def test_leave_past_date_is_rejected(client, make_user, app):
     })
     with app.app_context():
         assert LeaveRequest.query.count() == 0
+
+def test_double_approve_and_reject_after_approve_prevented(client, make_user, app):
+    make_user("budi", "pw12345", "employee")
+    make_user("hr1", "pw12345", "hr")
+    with app.app_context():
+        budi = User.query.filter_by(username="budi").first()
+        leave = LeaveRequest(
+            user_id=budi.id,
+            start_date=date(2026, 12, 10),
+            end_date=date(2026, 12, 12),
+            reason="Family Gathering",
+        )
+        db.session.add(leave)
+        db.session.commit()
+        leave_id = leave.id
+
+    client.post("/login", data={"username": "hr1", "password": "pw12345"})
+
+    response1 = client.post(f"/admin/leaves/{leave_id}/approve", follow_redirects=True)
+    assert response1.status_code == 200
+    assert b"Pengajuan cuti disetujui." in response1.data
+
+    response2 = client.post(f"/admin/leaves/{leave_id}/approve", follow_redirects=True)
+    assert response2.status_code == 200
+    assert b"Pengajuan ini sudah diproses." in response2.data
+
+    response3 = client.post(
+        f"/admin/leaves/{leave_id}/reject",
+        data={"reason": "Berubah pikiran"},
+        follow_redirects=True,
+    )
+    assert response3.status_code == 200
+    assert b"Pengajuan ini sudah diproses." in response3.data
+
+    with app.app_context():
+        updated = db.session.get(LeaveRequest, leave_id)
+        assert updated.status == "approved"
