@@ -45,7 +45,16 @@ def approve_leave(leave_id):
             reason_code="self_approval",
         )
         abort(403)
-    if leave.status != "pending":
+    
+    now = datetime.now(timezone.utc)
+    result = db.session.execute(
+        db.update(LeaveRequest)
+        .where(LeaveRequest.id == leave_id, LeaveRequest.status == "pending")
+        .values(status="approved", approver_id=current_user.id, decided_at=now)
+    )
+    db.session.commit()
+    
+    if result.rowcount == 0:
         log_action(
             "leave.approve",
             "denied",
@@ -55,15 +64,12 @@ def approve_leave(leave_id):
         )
         flash("Pengajuan ini sudah diproses.")
         return redirect(url_for("admin.list_leaves"))
-    leave.status = "approved"
-    leave.approver_id = current_user.id
-    leave.decided_at = datetime.now(timezone.utc)
-    db.session.commit()
+    
     log_action(
         "leave.approve",
         "success",
         object_type="leave_request",
-        object_id=str(leave.id),
+        object_id=str(leave_id),
     )
     flash("Pengajuan cuti disetujui.")
     return redirect(url_for("admin.list_leaves"))
@@ -84,25 +90,39 @@ def reject_leave(leave_id):
             reason_code="self_decision",
         )
         abort(403)
-    if leave.status != "pending":
-        log_action(
-            "leave.reject",
-            "denied",
-            object_type="leave_request",
-            object_id=str(leave.id),
-            reason_code="not_pending",
-        )
-        flash("Pengajuan ini sudah diproses.")
-        return redirect(url_for("admin.list_leaves"))
+    
     reason = request.form.get("reason", "").strip()
     if not reason:
         flash("Alasan penolakan wajib diisi.")
         return redirect(url_for("admin.list_leaves"))
-    leave.status = "rejected"
-    leave.approver_id = current_user.id
-    leave.decided_at = datetime.now(timezone.utc)
-    leave.decision_reason = reason[:255]
+    
+    now = datetime.now(timezone.utc)
+    result = db.session.execute(
+        db.update(LeaveRequest)
+        .where(
+            LeaveRequest.id == leave_id, 
+            LeaveRequest.status == "pending",
+        )
+        .values(
+            status="rejected",
+            approver_id=current_user.id,
+            decided_at=now,
+            decision_reason=reason[:255],
+        )
+    )
     db.session.commit()
+    
+    if result.rowcount == 0:
+        log_action(
+            "leave.reject",
+            "denied",
+            object_type="leave_request",
+            object_id=str(leave_id),
+            reason_code="not_pending",
+        )
+        flash("Pengajuan ini sudah diproses.")
+        return redirect(url_for("admin.list_leaves"))
+    
     log_action(
         "leave.reject",
         "success",
