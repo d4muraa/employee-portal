@@ -27,6 +27,7 @@ def list_leaves():
         .order_by(LeaveRequest.id.desc())
         .all()
     )
+    log_action("leave.list_all", "success")
     return render_template("leave_list.html", leaves=leaves)
 
 

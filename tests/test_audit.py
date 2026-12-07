@@ -47,3 +47,13 @@ def test_logout_is_logged(client, make_user, caplog):
     assert event["action"] == "auth.logout"
     assert event["result"] == "success"
     assert event["actor_id"] is not None
+
+def test_admin_list_leaves_is_logged(client, make_user, caplog):
+    caplog.set_level(logging.INFO, logger="audit")
+    make_user("hr1", "pw12345", "hr")
+    client.post("/login", data={"username": "hr1", "password": "pw12345"})
+    res = client.get("/admin/leaves")
+    assert res.status_code == 200
+    event = json.loads(caplog.records[-1].getMessage())
+    assert event["action"] == "leave.list_all"
+    assert event["result"] == "success"
