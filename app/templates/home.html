@@ -21,6 +21,12 @@
                 <li><a href="{{ url_for('employee.new_leave') }}">Ajukan cuti</a></li>
                 <li><a href="{{ url_for('employee.my_payslips') }}">Slip gaji saya</a></li>
             </ul>
+        {% elif current_user.role == "admin" %}
+            <h2>Dashboard Admin</h2>
+            <ul>
+                <li><a href="{{ url_for('admin.dashboard') }}">Kelola pengguna</a></li>
+                <li><a href="{{ url_for('admin.list_leaves') }}">Daftar cuti</a></li>
+            </ul>
         {% endif %}
     {% else %}
         <p>Silakan <a href="{{ url_for('auth.login') }}">login</a> untuk melanjutkan.</p>

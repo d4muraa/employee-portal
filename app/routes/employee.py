@@ -27,7 +27,7 @@ def payslip(payslip_id):
     log_action(
         "payslip.read", "success", object_type="payslip", object_id=str(slip.id)
     )
-    return f"Payslip {slip.period}: {slip.amount}"
+    return render_template("payslip_detail.html", slip=slip)
 
 
 @employee_bp.route("/leave/new", methods=["GET", "POST"])
