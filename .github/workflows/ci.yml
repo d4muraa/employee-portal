@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -38,14 +38,14 @@ jobs:
 
       - name: Run pip-audit (Dependency Check)
         run: pip-audit -r requirements.txt
-      
+
       - name: Run GitLeaks (Secret Scanning)
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run Trivy (IaC & Config Scan)
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: "config"
           scan-ref: "."
@@ -65,7 +65,7 @@ jobs:
         run: docker build -t employee-portal:ci .
 
       - name: Run Trivy (Container Image Scan)
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: "employee-portal:ci"
           format: "table"
@@ -102,4 +102,4 @@ jobs:
 
       - name: Cleanup Docker Compose
         if: always()
-        run: docker compose down -v    
+        run: docker compose down -v
