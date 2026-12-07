@@ -15,7 +15,7 @@ class Config:
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true"
 
 
-class TestingConfig:
+class TestingConfig(Config):
     TESTING = True
     SECRET_KEY = secrets.token_hex(16)
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
