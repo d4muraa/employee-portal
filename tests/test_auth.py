@@ -29,3 +29,13 @@ def test_deactivated_user_session_is_invalidated(client, make_user, app):
     res_profile = client.get("/profile", follow_redirects=False)
     assert res_profile.status_code == 302
     assert "/login" in res_profile.headers["Location"]
+
+def test_login_case_insensitive_and_strips_whitespace(client, make_user):
+    make_user("Daffa", "pw12345", "employee")
+    res = client.post(
+        "/login",
+        data={"username": "  daffa  ", "password": "pw12345"},
+        follow_redirects=False,
+    )
+    assert res.status_code == 302
+    assert "/login" not in res.headers["Location"]

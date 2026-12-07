@@ -8,6 +8,7 @@ from app.utils.audit import log_action
 from app.forms import LoginForm
 
 from werkzeug.security import check_password_hash, generate_password_hash
+from sqlalchemy import func
 
 auth_bp = Blueprint("auth", __name__)
 DUMMY_PASSWORD_HASH = generate_password_hash("dummy-timing-protection")
@@ -23,7 +24,11 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         target_username = (form.username.data or "").strip()
-        user = User.query.filter_by(username=form.username.data).first()
+        user = None
+        if target_username:
+            user = User.query.filter(
+                func.lower(User.username) == target_username.lower()
+            ).first()
         if user is None:
             check_password_hash(DUMMY_PASSWORD_HASH, form.password.data)
             valid_password = False
