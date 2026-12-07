@@ -77,6 +77,6 @@ def load_user(user_id):
     except ValueError:
         return None
     user = db.session.get(User, uid)
-    if user is None or not secrets.compare_digest(user.session_token, token):
+    if user is None or not user.is_active or not secrets.compare_digest(user.session_token, token):
         return None
     return user
