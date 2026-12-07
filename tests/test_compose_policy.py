@@ -33,7 +33,7 @@ def test_compose_no_secret_literals():
         if isinstance(env, dict):
             items = env.items()
         elif isinstance(env, list):
-            items = (items.split("=", 1) for item in env if "=" in item)
+            items = (item.split("=", 1) for item in env if "=" in item)
         else:
             continue
         
