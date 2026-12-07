@@ -1,4 +1,4 @@
-# ADR 0001: Pemilihan Flask dan PostgreSQL sebagai Tech Stack Utama
+# ADR 001: Pemilihan Flask dan PostgreSQL sebagai Tech Stack Utama
 
 - **Status:** Accepted
 - **Tanggal:** 2026-12-06
