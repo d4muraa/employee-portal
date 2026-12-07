@@ -19,4 +19,15 @@ Pengujian dilakukan terhadap container Docker yang berjalan di `http://127.0.0.1
 
 ## 2. Automated Security Checks (SAST & Dependency Audit)
 
-Pengujian otomatis dijalankan di lokal dan diintegrasikan ke
+Pengujian otomatis dijalankan di lokal dan diintegrasikan ke dalam pipeline CI/CD GitHub Actions
+
+---
+
+## 3. Verifikasi Clean Clone
+
+Pengujian dilakukan dengan men-clone repository ke direktori baru dan menjalankan seluruh stack Docker dari awal.
+
+* **Build & Migration:** `docker compose up -d --build` dan `flask --app run db upgrade` berjalan tanpa error.
+* **Inisialisasi User:** User awal dibuat menggunakan skrip `docker compose exec web python create_user.py`.
+* **Catatan Lingkungan (Windows):** Script `init-app-user.sh` wajib menggunakan *line ending* `LF` (sudah dikunci melalui `.gitattributes`) agar container PostgreSQL tidak gagal start dengan error `exit (127)`.
+* **Status:** **PASS** (aplikasi dapat dijalankan dan login berhasil dari *clean clone*).
