@@ -23,12 +23,12 @@ Seluruh pemeriksaan otomatis dijalankan melalui pipeline GitHub Actions (`.githu
 
 | Lapisan Uji | Tool | Cakupan & Konfigurasi | Hasil | Status |
 | :--- | :--- | :--- | :--- | :---: |
-| **Unit & Security Policy Test** | `pytest` | Auth, RBAC, IDOR, CSRF, rate limit, session invalidation, race condition cuti, dan policy `compose.yaml` | Seluruh test lulus | **PASS** |
+| **Unit & Security Policy Test** | `pytest` | Auth (*case-insensitive* login), RBAC, IDOR, CSRF, rate limit, session invalidation, audit log, race condition & validasi cuti (WIB, *whitespace*, anti-*overlap*), *negative tests* penolakan cuti admin/HR, dan policy `compose.yaml` | Seluruh test lulus | **PASS** |
 | **SAST (Kode Python)** | `Bandit` | Pemindaian statis direktori `app/` (`-r app/ -ll`) | Tidak ada temuan `MEDIUM`/`HIGH` | **PASS** |
 | **SCA (Dependensi Python)** | `pip-audit` | Audit paket pada `requirements.txt` terhadap database CVE | 0 kerentanan pada library Python | **PASS** |
 | **Secret Scanning** | `GitLeaks` | Pemindaian seluruh riwayat *commit* Git (`fetch-depth: 0`) | Tidak ada *hardcoded secret* atau token bocor | **PASS** |
-| **IaC & Config Scan** | `Trivy` (`config`) | Audit `Dockerfile` dan `compose.yaml` untuk kepatuhan non-root, jaringan, dan konfigurasi aman (`CRITICAL,HIGH`) | Tidak ada *misconfiguration* kritis/tinggi | **PASS** |
-| **Container Image Scan** | `Trivy` (`image`) | Pemindaian *image* `employee-portal:ci` (`ignore-unfixed: true`, `CRITICAL,HIGH`) | Awalnya ditemukan 83 CVE Debian (`76 HIGH`, `7 CRITICAL`); selesai setelah patch paket OS di `Dockerfile` | **PASS** |
+| **IaC & Config Scan** | `Trivy` (`config`) | Audit `Dockerfile` dan `compose.yaml` untuk kepatuhan non-root, jaringan, dan konfigurasi aman (`CRITICAL,HIGH`, *pinned* via commit SHA `v0.36.0`) | Tidak ada *misconfiguration* kritis/tinggi | **PASS** |
+| **Container Image Scan** | `Trivy` (`image`) | Pemindaian *image* `employee-portal:ci` (`ignore-unfixed: true`, `CRITICAL,HIGH`, *pinned* via commit SHA `v0.36.0`) | Awalnya ditemukan 83 CVE Debian (`76 HIGH`, `7 CRITICAL`); selesai setelah patch paket OS di `Dockerfile` | **PASS** |
 | **SBOM Generation** | `Syft` | Pembuatan *Software Bill of Materials* format CycloneDX (`sbom.cdx.json`) | Artifact SBOM terunggah di GitHub Actions | **PASS** |
 | **Staging Smoke Test** | `Docker Compose` | Build & jalankan stack `db` + `web` (`--wait`), migrasi DB, dan cek `HTTP /login` | Stack sehat dan endpoint `/login` merespons normal | **PASS** |
 
