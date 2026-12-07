@@ -29,7 +29,7 @@ jobs:
       - name: Run pytest
         env:
           SECRET_KEY: "ci-test-secret-key"
-        run: pytest -v
+        run: python -m pytest -v
 
       - name: Run Bandit (SAST)
         run: bandit -r app/ -ll
