@@ -9,22 +9,23 @@
     <nav>
         <a href="{{ url_for('home') }}">Beranda</a>
         {% if current_user.is_authenticated %}
-            <a href="{{ url_for('employee.new_leave') }}">Ajukan Cuti</a>
             {% if current_user.role in ["employee", "hr"] %}
                 <a href="{{ url_for('employee.my_profile') }}">Profil</a>
                 <a href="{{ url_for('employee.my_leaves') }}">Cuti Saya</a>
                 <a href="{{ url_for('employee.new_leave') }}">Ajukan Cuti</a>
                 <a href="{{ url_for('employee.my_payslips') }}">Slip Gaji</a>
             {% endif %}
-            {% if current_user.role == "hr" %}
+            {% if current_user.role in ["hr", "admin"] %}
                 <a href="{{ url_for('admin.list_leaves') }}">Daftar Cuti</a>
+            {% endif %}
+            {% if current_user.role == "hr" %}
                 <a href="{{ url_for('hr.list_payslips') }}">Slip Gaji Karyawan</a>
             {% endif %}
             {% if current_user.role == "admin" %}
                 <a href="{{ url_for('admin.dashboard') }}">Admin</a>
             {% endif %}
             <span>{{ current_user.username }} ({{ current_user.role }})</span>
-            <form method="POST" action="{{ url_for('auth.logout') }}" style="display: inline;">
+            <form method="POST" action="{{ url_for('auth.logout') }}" class="inline-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit">Logout</button>
             </form>
@@ -33,15 +34,17 @@
         {% endif %}
     </nav>
     <hr>
-    {% with messages = get_flashed_messages() %}
-        {% if messages %}
-            <ul>
-                {% for message in messages %}
-                    <li>{{ message }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-    {% endwith %}
-    {% block content %}{% endblock %}
+    <main>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flash">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
 </body>
 </html>

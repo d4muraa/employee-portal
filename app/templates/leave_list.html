@@ -23,7 +23,7 @@
             <td>{{ leave.reason }}</td>
             <td>{{ leave.status }}</td>
             <td>
-                {% if leave.status == "pending" %}
+                {% if leave.status == "pending" and current_user.role == "hr" and leave.user_id != current_user.id %}
                 <form method="POST" action="{{ url_for('admin.approve_leave', leave_id=leave.id) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit">Setujui</button>

@@ -96,3 +96,12 @@ button:hover, input[type="submit"]:hover {
   border: 1px solid #bfdbfe;
   color: #1e40af;
 }
+
+.inline-form {
+  display: inline;
+}
+
+.error-container {
+  max-width: 500px;
+  margin: 40px auto;
+}
