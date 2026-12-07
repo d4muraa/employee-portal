@@ -22,6 +22,7 @@ def login_account_key():
 def login():
     form = LoginForm()
     if form.validate_on_submit():
+        target_username = (form.username.data or "").strip()
         user = User.query.filter_by(username=form.username.data).first()
         if user is None:
             check_password_hash(DUMMY_PASSWORD_HASH, form.password.data)
@@ -32,7 +33,13 @@ def login():
         if user is not None and valid_password and login_user(user):
             log_action("auth.login.success", "success")
             return redirect(url_for("home"))
-        log_action("auth.login.failure", "failure", reason_code="invalid_credentials")
+        log_action(
+            "auth.login.failure", 
+            "failure",
+            object_type="user",
+            object_id=target_username or None,
+            reason_code="invalid_credentials",
+        )
         flash("Invalid username or password")
     return render_template("login.html", form=form)
 
@@ -41,5 +48,6 @@ def login():
 def logout():
     current_user.rotate_session_token()
     db.session.commit()
+    log_action("auth.logout", "success")
     logout_user()
     return redirect(url_for("auth.login"))

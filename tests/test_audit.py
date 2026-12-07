@@ -27,3 +27,23 @@ def test_audit_event_has_required_fields(client, make_user, caplog):
                 "actor_id", "actor_role", "src_ip", "http_method", "route"}
     assert required <= event.keys()
     assert event["timestamp"].endswith("Z")
+
+def test_failed_login_logs_target_username(client, make_user, caplog):
+    caplog.set_level(logging.INFO, logger="audit")
+    make_user("budi", "pw12345", "employee")
+    client.post("/login", data={"username": "budi", "password": "salah"})
+    event = json.loads(caplog.records[-1].getMessage())
+    assert event["action"] == "auth.login.failure"
+    assert event["object_type"] == "user"
+    assert event["object_id"] == "budi"
+
+
+def test_logout_is_logged(client, make_user, caplog):
+    caplog.set_level(logging.INFO, logger="audit")
+    make_user("budi", "pw12345", "employee")
+    client.post("/login", data={"username": "budi", "password": "pw12345"})
+    client.post("/logout")
+    event = json.loads(caplog.records[-1].getMessage())
+    assert event["action"] == "auth.logout"
+    assert event["result"] == "success"
+    assert event["actor_id"] is not None
