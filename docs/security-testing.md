@@ -17,9 +17,20 @@ Pengujian dilakukan terhadap container Docker yang berjalan di `http://127.0.0.1
 
 ---
 
-## 2. Automated Security Checks (SAST & Dependency Audit)
+## 2. Automated Security Checks (SAST, SCA, Secret & Container Scan)
 
-Pengujian otomatis dijalankan di lokal dan diintegrasikan ke dalam pipeline CI/CD GitHub Actions
+Seluruh pemeriksaan otomatis dijalankan melalui pipeline GitHub Actions (`.github/workflows/ci.yml`) pada setiap *push* dan *pull request* ke branch `main`:
+
+| Lapisan Uji | Tool | Cakupan & Konfigurasi | Hasil | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| **Unit & Security Policy Test** | `pytest` | Auth, RBAC, IDOR, CSRF, rate limit, session invalidation, race condition cuti, dan policy `compose.yaml` | Seluruh test lulus | **PASS** |
+| **SAST (Kode Python)** | `Bandit` | Pemindaian statis direktori `app/` (`-r app/ -ll`) | Tidak ada temuan `MEDIUM`/`HIGH` | **PASS** |
+| **SCA (Dependensi Python)** | `pip-audit` | Audit paket pada `requirements.txt` terhadap database CVE | 0 kerentanan pada library Python | **PASS** |
+| **Secret Scanning** | `GitLeaks` | Pemindaian seluruh riwayat *commit* Git (`fetch-depth: 0`) | Tidak ada *hardcoded secret* atau token bocor | **PASS** |
+| **IaC & Config Scan** | `Trivy` (`config`) | Audit `Dockerfile` dan `compose.yaml` untuk kepatuhan non-root, jaringan, dan konfigurasi aman (`CRITICAL,HIGH`) | Tidak ada *misconfiguration* kritis/tinggi | **PASS** |
+| **Container Image Scan** | `Trivy` (`image`) | Pemindaian *image* `employee-portal:ci` (`ignore-unfixed: true`, `CRITICAL,HIGH`) | Awalnya ditemukan 83 CVE Debian (`76 HIGH`, `7 CRITICAL`); selesai setelah patch paket OS di `Dockerfile` | **PASS** |
+| **SBOM Generation** | `Syft` | Pembuatan *Software Bill of Materials* format CycloneDX (`sbom.cdx.json`) | Artifact SBOM terunggah di GitHub Actions | **PASS** |
+| **Staging Smoke Test** | `Docker Compose` | Build & jalankan stack `db` + `web` (`--wait`), migrasi DB, dan cek `HTTP /login` | Stack sehat dan endpoint `/login` merespons normal | **PASS** |
 
 ---
 
