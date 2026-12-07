@@ -2,12 +2,14 @@ import os
 
 from dotenv import load_dotenv
 from flask import Flask, render_template, request
+from werkzeug.middleware.proxy_fix import ProxyFix
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+
 from app.config import Config
 from app.utils.audit import log_action
 
@@ -22,6 +24,15 @@ migrate = Migrate()
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+    
+    trusted_proxies = int(os.environ.get("TRUSTED_PROXY_COUNT", "0"))
+    if trusted_proxies > 0:
+        app.wsgi_app = ProxyFix(
+            app.wsgi_app,
+            x_for=trusted_proxies,
+            x_proto=trusted_proxies,
+            x_host=trusted_proxies,
+        )
     
     if not app.config.get("SECRET_KEY"):
         raise RuntimeError(
