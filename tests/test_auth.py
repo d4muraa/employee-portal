@@ -39,3 +39,11 @@ def test_login_case_insensitive_and_strips_whitespace(client, make_user):
     )
     assert res.status_code == 302
     assert "/login" not in res.headers["Location"]
+
+def test_admin_sees_admin_dashboard_on_home(client, make_user):
+    make_user("root", "pw12345", "admin")
+    client.post("/login", data={"username": "root", "password": "pw12345"})
+    res = client.get("/")
+    assert res.status_code == 200
+    assert b"Dashboard Admin" in res.data
+    assert b"/admin" in res.data
