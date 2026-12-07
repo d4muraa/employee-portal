@@ -1,7 +1,8 @@
 from app import db
 from app.models import LeaveRequest,User
+from app.forms import today_wib
 
-from datetime import date
+from datetime import date, timedelta
 
 
 def test_employee_leave_starts_pending(client, make_user, app):
@@ -273,3 +274,68 @@ def test_double_approve_and_reject_after_approve_prevented(client, make_user, ap
     with app.app_context():
         updated = db.session.get(LeaveRequest, leave_id)
         assert updated.status == "approved"
+
+def test_leave_rejects_whitespace_reason(client, make_user, app):
+    make_user("budi", "pw12345", "employee")
+    client.post("/login", data={"username": "budi", "password": "pw12345"})
+    today = today_wib()
+
+    res = client.post(
+        "/leave/new",
+        data={
+            "start_date": today.isoformat(),
+            "end_date": (today + timedelta(days=1)).isoformat(),
+            "reason": "    ",
+        },
+        follow_redirects=False,
+    )
+    assert res.status_code == 200
+    with app.app_context():
+        assert LeaveRequest.query.count() == 0
+
+
+def test_leave_rejects_over_30_days(client, make_user, app):
+    make_user("budi", "pw12345", "employee")
+    client.post("/login", data={"username": "budi", "password": "pw12345"})
+    today = today_wib()
+
+    res = client.post(
+        "/leave/new",
+        data={
+            "start_date": today.isoformat(),
+            "end_date": (today + timedelta(days=31)).isoformat(),
+            "reason": "Liburan panjang",
+        },
+        follow_redirects=False,
+    )
+    assert res.status_code == 200
+    with app.app_context():
+        assert LeaveRequest.query.count() == 0
+
+
+def test_leave_rejects_overlapping_dates(client, make_user, app):
+    make_user("budi", "pw12345", "employee")
+    client.post("/login", data={"username": "budi", "password": "pw12345"})
+    today = today_wib()
+
+    client.post(
+        "/leave/new",
+        data={
+            "start_date": today.isoformat(),
+            "end_date": (today + timedelta(days=3)).isoformat(),
+            "reason": "Acara keluarga",
+        },
+        follow_redirects=False,
+    )
+    res_overlap = client.post(
+        "/leave/new",
+        data={
+            "start_date": (today + timedelta(days=2)).isoformat(),
+            "end_date": (today + timedelta(days=4)).isoformat(),
+            "reason": "Cuti tambahan",
+        },
+        follow_redirects=False,
+    )
+    assert res_overlap.status_code == 200
+    with app.app_context():
+        assert LeaveRequest.query.count() == 1

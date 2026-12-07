@@ -35,6 +35,22 @@ def payslip(payslip_id):
 def new_leave():
     form = LeaveForm()
     if form.validate_on_submit():
+        overlapping = LeaveRequest.query.filter(
+            LeaveRequest.user_id == current_user.id,
+            LeaveRequest.status.in_(["pending", "approved"]),
+            LeaveRequest.start_date <= form.end_date.data,
+            LeaveRequest.end_date >= form.start_date.data,
+        ).first()
+        if overlapping is not None:
+            log_action(
+                "leave.create",
+                "denied",
+                object_type="leave_request",
+                object_id=str(overlapping.id),
+                reason_code="overlapping_dates",
+            )
+            flash("Tanggal cuti bertabrakan dengan pengajuan yang masih aktif atau sudah disetujui.")
+            return render_template("leave_form.html", form=form)
         leave = LeaveRequest(
             user_id=current_user.id,
             start_date=form.start_date.data,
