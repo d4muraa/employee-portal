@@ -4,3 +4,4 @@ def test_login_is_rate_limited(client, make_user):
         client.post("/login", data={"username": "budi", "password": "salah"})
     response = client.post("/login", data={"username": "budi", "password": "salah"})
     assert response.status_code == 429
+    assert "Retry-After" in response.headers
