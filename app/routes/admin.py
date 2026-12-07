@@ -1,12 +1,12 @@
+from datetime import datetime, timezone
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from app import db
-from app.utils.decorators import role_required
+from app.models import EmployeeProfile, LeaveRequest, User
 from app.utils.audit import log_action
-from app.models import LeaveRequest, User, EmployeeProfile
-
-from datetime import datetime, timezone
+from app.utils.decorators import role_required
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -27,7 +27,7 @@ def list_leaves():
         .order_by(LeaveRequest.id.desc())
         .all()
     )
-    log_action("leave.list_all", "success")
+    log_action("leave.list_all", "success", http_status=200)
     return render_template("leave_list.html", leaves=leaves)
 
 
@@ -44,9 +44,10 @@ def approve_leave(leave_id):
             object_type="leave_request",
             object_id=str(leave.id),
             reason_code="self_approval",
+            http_status=403,
         )
         abort(403)
-    
+
     now = datetime.now(timezone.utc)
     result = db.session.execute(
         db.update(LeaveRequest)
@@ -54,7 +55,7 @@ def approve_leave(leave_id):
         .values(status="approved", approver_id=current_user.id, decided_at=now)
     )
     db.session.commit()
-    
+
     if result.rowcount == 0:
         log_action(
             "leave.approve",
@@ -62,15 +63,20 @@ def approve_leave(leave_id):
             object_type="leave_request",
             object_id=str(leave.id),
             reason_code="not_pending",
+            http_status=302,
+            old_status=leave.status,
         )
         flash("Pengajuan ini sudah diproses.")
         return redirect(url_for("admin.list_leaves"))
-    
+
     log_action(
         "leave.approve",
         "success",
         object_type="leave_request",
         object_id=str(leave_id),
+        http_status=302,
+        old_status="pending",
+        new_status="approved",
     )
     flash("Pengajuan cuti disetujui.")
     return redirect(url_for("admin.list_leaves"))
@@ -89,19 +95,20 @@ def reject_leave(leave_id):
             object_type="leave_request",
             object_id=str(leave.id),
             reason_code="self_decision",
+            http_status=403,
         )
         abort(403)
-    
+
     reason = request.form.get("reason", "").strip()
     if not reason:
         flash("Alasan penolakan wajib diisi.")
         return redirect(url_for("admin.list_leaves"))
-    
+
     now = datetime.now(timezone.utc)
     result = db.session.execute(
         db.update(LeaveRequest)
         .where(
-            LeaveRequest.id == leave_id, 
+            LeaveRequest.id == leave_id,
             LeaveRequest.status == "pending",
         )
         .values(
@@ -112,23 +119,28 @@ def reject_leave(leave_id):
         )
     )
     db.session.commit()
-    
+
     if result.rowcount == 0:
         log_action(
             "leave.reject",
             "denied",
             object_type="leave_request",
-            object_id=str(leave_id),
+            object_id=str(leave.id),
             reason_code="not_pending",
+            http_status=302,
+            old_status=leave.status,
         )
         flash("Pengajuan ini sudah diproses.")
         return redirect(url_for("admin.list_leaves"))
-    
+
     log_action(
         "leave.reject",
         "success",
         object_type="leave_request",
         object_id=str(leave.id),
+        http_status=302,
+        old_status="pending",
+        new_status="rejected",
     )
     flash("Pengajuan cuti ditolak.")
     return redirect(url_for("admin.list_leaves"))

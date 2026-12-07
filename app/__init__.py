@@ -1,7 +1,9 @@
 import os
+import time
+import uuid
 
 from dotenv import load_dotenv
-from flask import Flask, render_template, request
+from flask import Flask, g, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 from flask_login import LoginManager
 from flask_migrate import Migrate
@@ -11,7 +13,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
 from app.config import Config
-from app.utils.audit import log_action
+from app.utils.audit import hash_identifier, log_action
 
 load_dotenv()
 
@@ -65,14 +67,18 @@ def create_app(config_class=Config):
     app.register_blueprint(employee_bp)
     
     
+    @app.before_request
+    def assign_request_id():
+        g.request_id = f"req-{uuid.uuid4().hex[:16]}"
+
     @app.errorhandler(401)
     def handle_401(e):
-        log_action("auth.unauthorized", "denied", reason_code="401")
+        log_action("auth.unauthorized", "denied", reason_code="401", http_status=401)
         return "Unauthorized", 401
-    
+
     @app.errorhandler(403)
     def forbidden(e):
-        log_action("authz.forbidden", "failure", reason_code="forbidden")
+        log_action("authz.forbidden", "failure", reason_code="forbidden", http_status=403)
         return render_template(
             "error.html",
             code=403,
@@ -91,24 +97,70 @@ def create_app(config_class=Config):
 
     @app.errorhandler(429)
     def ratelimit_handler(e):
-        log_action("auth.ratelimit", "failure", reason_code="rate_limited")
+        limit_obj = getattr(e, "limit", None)
+        key_func = getattr(limit_obj, "key_func", None)
+        if getattr(key_func, "__name__", "") == "login_account_key":
+            limit_id = "login_account"
+        elif request.endpoint == "auth.login":
+            limit_id = "login_ip"
+        else:
+            limit_id = "rate_limit"
+
+        retry_after = None
+        current_lim = getattr(limiter, "current_limit", None)
+        if current_lim is not None and getattr(current_lim, "reset_at", None):
+            retry_after = max(1, int(current_lim.reset_at - time.time()))
+        elif hasattr(limit_obj, "limit"):
+            try:
+                retry_after = int(limit_obj.limit.get_expiry())
+            except Exception:
+                retry_after = None
+
+        raw_username = (request.form.get("username") or "").strip().lower()
+        account_key_hash = (
+            hash_identifier(raw_username)
+            if request.endpoint == "auth.login" and raw_username
+            else None
+        )
+        action_name = (
+            "auth.login.throttled"
+            if request.endpoint == "auth.login"
+            else "http.ratelimit"
+        )
+
+        log_action(
+            action_name,
+            "denied",
+            reason_code="rate_limited",
+            http_status=429,
+            account_key_hash=account_key_hash,
+            limit_id=limit_id,
+            retry_after=retry_after,
+        )
         return render_template(
             "error.html",
             code=429,
             title="Terlalu Banyak Percobaan",
             message="Anda melakukan terlalu banyak permintaan. Silakan tunggu beberapa saat sebelum mencoba lagi.",
         ), 429
-    
+
     @app.errorhandler(CSRFError)
     def handle_csrf_error(e):
-        log_action("security.csrf_failed", "denied", reason_code="csrf_error")
+        log_action(
+            "security.csrf_failed",
+            "denied",
+            reason_code="csrf_error",
+            http_status=400,
+        )
         return e.description, 400
-    
+
     @app.after_request
     def set_security_headers(response):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none';"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        if hasattr(g, "request_id"):
+            response.headers["X-Request-ID"] = g.request_id
         if request.is_secure:
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return response

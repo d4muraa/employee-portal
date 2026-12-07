@@ -22,10 +22,15 @@ def payslip(payslip_id):
             object_type="payslip",
             object_id=str(payslip_id),
             reason_code="not_found_or_not_owner",
+            http_status=404,
         )
         abort(404)
     log_action(
-        "payslip.read", "success", object_type="payslip", object_id=str(slip.id)
+        "payslip.read",
+        "success",
+        object_type="payslip",
+        object_id=str(slip.id),
+        http_status=200,
     )
     return render_template("payslip_detail.html", slip=slip)
 
@@ -48,6 +53,7 @@ def new_leave():
                 object_type="leave_request",
                 object_id=str(overlapping.id),
                 reason_code="overlapping_dates",
+                http_status=200,
             )
             flash("Tanggal cuti bertabrakan dengan pengajuan yang masih aktif atau sudah disetujui.")
             return render_template("leave_form.html", form=form)
@@ -64,6 +70,7 @@ def new_leave():
             "success",
             object_type="leave_request",
             object_id=str(leave.id),
+            http_status=302,
         )
         flash("Pengajuan cuti terkirim.")
         return redirect(url_for("home"))
