@@ -13,6 +13,14 @@
                 <li><a href="{{ url_for('hr.list_payslips') }}">Slip gaji karyawan</a></li>
                 <li><a href="{{ url_for('employee.my_profile') }}">Profil saya</a></li>
             </ul>
+        {% elif current_user.role == "employee" %}
+            <h2>Dashboard Karyawan</h2>
+            <ul>
+                <li><a href="{{ url_for('employee.my_profile') }}">Profil saya</a></li>
+                <li><a href="{{ url_for('employee.my_leaves') }}">Cuti saya</a></li>
+                <li><a href="{{ url_for('employee.new_leave') }}">Ajukan cuti</a></li>
+                <li><a href="{{ url_for('employee.my_payslips') }}">Slip gaji saya</a></li>
+            </ul>
         {% endif %}
     {% else %}
         <p>Silakan <a href="{{ url_for('auth.login') }}">login</a> untuk melanjutkan.</p>
