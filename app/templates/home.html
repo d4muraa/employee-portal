@@ -6,6 +6,14 @@
     <h1>Employee Portal</h1>
     {% if current_user.is_authenticated %}
         <p>Selamat datang, {{ current_user.username }}.</p>
+        {% if current_user.role == "hr" %}
+            <h2>Dashboard HR</h2>
+            <ul>
+                <li><a href="{{ url_for('admin.list_leaves') }}">Tinjau pengajuan cuti</a></li>
+                <li><a href="{{ url_for('hr.list_payslips') }}">Slip gaji karyawan</a></li>
+                <li><a href="{{ url_for('employee.my_profile') }}">Profil saya</a></li>
+            </ul>
+        {% endif %}
     {% else %}
         <p>Silakan <a href="{{ url_for('auth.login') }}">login</a> untuk melanjutkan.</p>
     {% endif %}
