@@ -14,7 +14,7 @@ admin_bp = Blueprint("admin", __name__)
 @admin_bp.route("/admin")
 @role_required("admin")
 def dashboard():
-    return "Admin area"
+    return render_template("admin_dashboard.html")
 
 
 @admin_bp.route("/admin/leaves")

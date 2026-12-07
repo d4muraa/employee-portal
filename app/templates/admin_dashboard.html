@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Admin - Employee Portal{% endblock %}
+
+{% block content %}
+    <h1>Dashboard Admin</h1>
+    <p>Selamat datang, {{ current_user.username }}.</p>
+    <h2>Wewenang admin</h2>
+    <ul>
+        <li>Kelola akun dan role (menyusul di Fase 1b)</li>
+        <li>Lihat audit log (menyusul bersama Wazuh di Fase 4)</li>
+    </ul>
+    <p>Admin sistem tidak membuka slip gaji dan tidak menyetujui cuti.</p>
+{% endblock %}
