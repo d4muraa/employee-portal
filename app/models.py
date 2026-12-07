@@ -23,6 +23,14 @@ class User(UserMixin, db.Model):
         db.String(64), nullable=False, default=_generate_session_token
     )
     
+    __table_args__ = (
+        db.CheckConstraint(
+            "role IN ('employee', 'hr', 'admin')",
+            name="ck_users_role",
+        ),
+        db.Index("ix_users_username_lower", db.func.lower(username), unique=True),
+    )
+    
     def get_id(self):
         return f"{self.id}:{self.session_token}"
     
@@ -38,6 +46,9 @@ class User(UserMixin, db.Model):
     
 class Payslip(db.Model):
     __tablename__ = "payslips"
+    __table_args__ = (
+        db.UniqueConstraint("user_id", "period", name="uq_payslips_user_period"),
+    )
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
@@ -46,6 +57,12 @@ class Payslip(db.Model):
 
 class LeaveRequest(db.Model):
     __tablename__ = "leave_requests"
+    __table_args__ = (
+        db.CheckConstraint(
+            "status IN ('pending', 'approved', 'rejected')",
+            name="ck_leave_requests_status",
+        ),
+    )
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
