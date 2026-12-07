@@ -52,3 +52,54 @@ jobs:
           format: "table"
           exit-code: "1"
           severity: "CRITICAL,HIGH"
+
+  container-security:
+    needs: test-and-security
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t employee-portal:ci .
+
+      - name: Run Trivy (Container Image Scan)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "employee-portal:ci"
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: "CRITICAL,HIGH"
+
+      - name: Generate SBOM (Syft)
+        uses: anchore/sbom-action@v0
+        with:
+          image: "employee-portal:ci"
+          format: "cyclonedx-json"
+          output-file: "sbom.cdx.json"
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+
+      - name: Smoke test with Docker Compose
+        run: |
+          cat << 'EOF' > .env
+          SECRET_KEY=ci-smoke-test-secret-key-not-for-prod
+          POSTGRES_USER=portal
+          POSTGRES_PASSWORD=ci-postgres-password
+          POSTGRES_DB=portal
+          APP_DB_USER=portal_app
+          APP_DB_PASSWORD=ci-app-db-password
+          SESSION_COOKIE_SECURE=false
+          EOF
+          docker compose up -d --build --wait
+          curl -fsS -I http://127.0.0.1:8000/login
+
+      - name: Cleanup Docker Compose
+        if: always()
+        run: docker compose down -v    
