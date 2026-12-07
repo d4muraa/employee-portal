@@ -17,9 +17,9 @@ def client(app):
 
 @pytest.fixture
 def make_user(app):
-    def _make(username, password, role="employee"):
+    def _make(username, password, role="employee", is_active=True):
         with app.app_context():
-            user = User(username=username, role=role)
+            user = User(username=username, role=role, is_active=is_active)
             user.set_password(password)
             db.session.add(user)
             db.session.commit()

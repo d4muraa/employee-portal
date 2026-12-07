@@ -29,8 +29,7 @@ def login():
         else:
             valid_password = user.check_password(form.password.data)
         
-        if user is not None and valid_password:
-            login_user(user)
+        if user is not None and valid_password and login_user(user):
             log_action("auth.login.success", "success")
             return redirect(url_for("home"))
         log_action("auth.login.failure", "failure", reason_code="invalid_credentials")
