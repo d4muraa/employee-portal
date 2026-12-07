@@ -1,7 +1,12 @@
+import secrets
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from app import db, login_manager
+
+
+def _generate_session_token():
+    return secrets.token_hex(32)
 
 
 class User(UserMixin, db.Model):
@@ -11,9 +16,19 @@ class User(UserMixin, db.Model):
     username = db.Column(db.String(80), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(20), nullable=False, default="employee")
+    session_token = db.Column(
+        db.String(64), nullable=False, default=_generate_session_token
+    )
+    
+    def get_id(self):
+        return f"{self.id}:{self.session_token}"
+    
+    def rotate_session_token(self):
+        self.session_token = _generate_session_token()
     
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
+        self.rotate_session_token()
     
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
@@ -51,4 +66,14 @@ class EmployeeProfile(db.Model):
 
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(User, int(user_id))
+    if not user_id or ":" not in user_id:
+        return None
+    raw_id, token = user_id.split(":", 1)
+    try:
+        uid = int(raw_id)
+    except ValueError:
+        return None
+    user = db.session.get(User, uid)
+    if user is None or not secrets.compare_digest(user.session_token, token):
+        return None
+    return user

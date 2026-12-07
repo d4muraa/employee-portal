@@ -1,8 +1,8 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
-from flask_login import login_user, login_required, logout_user
+from flask_login import current_user, login_user, login_required, logout_user
 from flask_limiter.util import get_remote_address
 
-from app import limiter
+from app import db, limiter
 from app.models import User
 from app.utils.audit import log_action
 from app.forms import LoginForm
@@ -40,5 +40,7 @@ def login():
 @auth_bp.route("/logout", methods=["POST"])
 @login_required
 def logout():
+    current_user.rotate_session_token()
+    db.session.commit()
     logout_user()
     return redirect(url_for("auth.login"))
