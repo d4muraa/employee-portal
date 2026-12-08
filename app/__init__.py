@@ -74,7 +74,12 @@ def create_app(config_class=Config):
     @app.errorhandler(401)
     def handle_401(e):
         log_action("auth.unauthorized", "denied", reason_code="401", http_status=401)
-        return "Unauthorized", 401
+        return render_template(
+            "error.html",
+            code=401,
+            title="Perlu Login",
+            message="Silakan login untuk mengakses halaman ini.",
+        ), 401
 
     @app.errorhandler(403)
     def forbidden(e):

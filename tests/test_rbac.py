@@ -19,3 +19,8 @@ def test_admin_dashboard_has_title(client, make_user):
     client.post("/login", data={"username": "root", "password": "pw12345"})
     response = client.get("/admin")
     assert b"Dashboard Admin" in response.data
+
+def test_anonymous_gets_readable_401_page(client):
+    response = client.get("/admin")
+    assert response.status_code == 401
+    assert b"Silakan login" in response.data
