@@ -1,0 +1,8 @@
+﻿migrate-1  | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+migrate-1  | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+migrate-1  | INFO  [alembic.runtime.migration] Running upgrade  -> cf08ec65875a, Initial tables
+migrate-1  | INFO  [alembic.runtime.migration] Running upgrade cf08ec65875a -> 6132a538b748, Add leave decision fields
+migrate-1  | INFO  [alembic.runtime.migration] Running upgrade 6132a538b748 -> b6d17eb71894, Add employee profiles
+migrate-1  | INFO  [alembic.runtime.migration] Running upgrade b6d17eb71894 -> 449641c6d093, add session_token to users
+migrate-1  | INFO  [alembic.runtime.migration] Running upgrade 449641c6d093 -> 7042165994e8, Add is_active to users
+migrate-1  | INFO  [alembic.runtime.migration] Running upgrade 7042165994e8 -> 41a70228fd16, add_db_constraints_and_backfill_profiles
