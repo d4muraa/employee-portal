@@ -13,6 +13,8 @@ RUN useradd --create-home --uid 10001 appuser
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+RUN python -m pip uninstall --yes pip
+
 COPY --chown=appuser:appuser . .
 RUN mkdir -p /app/logs /app/instance \
     && chown appuser:appuser /app/logs /app/instance
