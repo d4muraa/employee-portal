@@ -34,7 +34,7 @@ jobs:
       - name: Run pytest
         env:
           SECRET_KEY: "ci-test-secret-key"
-        run: python -m pytest -v
+        run: python -m pytest -v --junitxml=test-results.xml
 
       - name: Run Bandit (SAST)
         run: bandit -r app/ -ll
@@ -62,7 +62,14 @@ jobs:
           format: "table"
           exit-code: "1"
           severity: "CRITICAL,HIGH"
-
+      
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: test-results-${{ github.sha }}
+          path: test-results.xml
+  
   container-security:
     needs: test-and-security
     runs-on: ubuntu-latest
