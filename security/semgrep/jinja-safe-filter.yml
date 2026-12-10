@@ -1,0 +1,20 @@
+rules:
+  - id: employee-portal.jinja-safe-filter
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      The Jinja `|safe` filter turns off autoescaping for this value. If the value
+      can come from a user (for example a leave reason), the page becomes
+      vulnerable to stored XSS. Remove `|safe`. If the value is HTML written by the
+      application itself, document the exception in an ADR and add a nosemgrep
+      comment with the reason.
+    paths:
+      include:
+        - "*.html"
+    pattern-regex: '\{\{[^}]*\|\s*safe\b[^}]*\}\}'
+    metadata:
+      cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation"
+      owasp: "A05:2025 - Injection"
+      category: security
+      confidence: MEDIUM
+      source-finding: APPSEC-003

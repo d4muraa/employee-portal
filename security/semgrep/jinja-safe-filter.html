@@ -1,0 +1,22 @@
+<!-- Fixtures for employee-portal.jinja-safe-filter -->
+
+<!-- ruleid: employee-portal.jinja-safe-filter -->
+<td>{{ leave.reason|safe }}</td>
+
+<!-- ruleid: employee-portal.jinja-safe-filter -->
+<td>{{ leave.reason | safe }}</td>
+
+<!-- ruleid: employee-portal.jinja-safe-filter -->
+<td>{{ leave.reason|default("-")|safe }}</td>
+
+<!-- ok: employee-portal.jinja-safe-filter -->
+<td>{{ leave.reason }}</td>
+
+<!-- ok: employee-portal.jinja-safe-filter -->
+<td>{{ leave.reason|e }}</td>
+
+<!-- ok: employee-portal.jinja-safe-filter -->
+<td>{{ leave.reason|safeguard }}</td>
+
+<!-- ok: employee-portal.jinja-safe-filter -->
+<td>{{ safe_total }}</td>
