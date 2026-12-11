@@ -37,17 +37,17 @@ jobs:
         run: python -m pytest -v --junitxml=test-results.xml
 
       - name: Run Bandit (SAST)
-        run: bandit -r app/ -ll
+        run: bandit -r app/ -ll -f json -o bandit.json || { cat bandit.json; exit 1; }
       
       - name: Run Semgrep (custom rules)
         run: |
           python -m venv "$RUNNER_TEMP/semgrep-venv"
           "$RUNNER_TEMP/semgrep-venv/bin/pip" install --quiet semgrep==1.189.0
           "$RUNNER_TEMP/semgrep-venv/bin/semgrep" --test --config security/semgrep/ security/semgrep/ --metrics=off --disable-version-check
-          "$RUNNER_TEMP/semgrep-venv/bin/semgrep" --config security/semgrep/jinja-safe-filter.yml app/templates --metrics=off --disable-version-check --error
+          "$RUNNER_TEMP/semgrep-venv/bin/semgrep" --config security/semgrep/jinja-safe-filter.yml app/templates --metrics=off --disable-version-check --error --json-output=semgrep.json
       
       - name: Run pip-audit (Dependency Check)
-        run: pip-audit -r requirements.txt
+        run: pip-audit -r requirements.txt -f json -o pip-audit.json || { cat pip-audit.json; exit 1; }
 
       - name: Run GitLeaks (Secret Scanning)
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
@@ -67,8 +67,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: test-results-${{ github.sha }}
-          path: test-results.xml
+          name: ci-results-${{ github.sha }}
+          path: |
+            test-results.xml
+            bandit.json
+            semgrep.json
+            pip-audit.json
   
   container-security:
     needs: test-and-security
