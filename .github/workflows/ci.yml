@@ -80,7 +80,15 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t employee-portal:ci .
-
+      
+      - name: Record build metadata
+        run: |
+          {
+            echo "commit_sha=${{ github.sha }}"
+            echo "image_id=$(docker image inspect employee-portal:ci --format '{{.Id}}')"
+          } > build-metadata.txt
+          cat build-metadata.txt
+      
       - name: Run Trivy (Container Image Scan)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -100,8 +108,10 @@ jobs:
       - name: Upload SBOM artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: sbom-cyclonedx
-          path: sbom.cdx.json
+          name: sbom-${{ github.sha }}
+          path: |
+            sbom.cdx.json
+            build-metadata.txt
 
       - name: Smoke test with Docker Compose
         run: |
