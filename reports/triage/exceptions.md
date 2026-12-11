@@ -29,4 +29,4 @@ Tidak ada pengecualian aktif.
 | Bukti | Commit `e28d183`; run CI berikutnya dilaporkan hijau oleh pemilik. Log run tidak disimpan di repo |
 | Status | **Resolved** |
 
-**Catatan tindak lanjut:** commit `522c70f` dan `e28d183` juga menambahkan empat paket langsung ke `requirements.txt` (`certifi`, `msgpack`, `setuptools`, `urllib3`) dengan batas bawah `>=`. Aplikasi tidak memerlukannya, dan batas `>=` membuat versinya tidak terkunci. Paket-paket itu perlu dicek ulang dan dihapus bila tidak dipakai, dengan CI sebagai bukti bahwa pemindaian tetap lolos.
+**Tindak lanjut (selesai):** commit `522c70f` dan `e28d183` sempat menambahkan empat paket langsung ke `requirements.txt` (`certifi`, `msgpack`, `setuptools`, `urllib3`) dengan batas bawah `>=`. Aplikasi tidak memerlukannya. Keempatnya dihapus pada commit `build: remove unused certifi, msgpack, setuptools, urllib3`. CI run #57 berstatus hijau setelah penghapusan, sehingga pemindaian image tetap lolos tanpa paket-paket itu. Ini menguatkan bahwa temuan awal berasal dari salinan vendored milik pip, bukan dari dependensi aplikasi.
