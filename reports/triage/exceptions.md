@@ -8,8 +8,8 @@ Dua pengecualian aktif, keduanya berisiko rendah.
 
 | ID | Sumber | Lokasi | Alasan dan bukti | Pemilik | Peninjau | Dibuat | Kedaluwarsa |
 |---|---|---|---|---|---|---|---|
-| EXC-001 | ZAP 10031 | Form login `/login` | False positive: input pengguna dirender ter-escape oleh WTForms dan Jinja, tag mentah tidak lolos. Bukti di TRIAGE-002 | Daffa Murtadha | Tinjauan mandiri, 11 Des 2026 | 2026-12-11 | 2027-03-11 |
-| EXC-002 | ZAP 90004 | Semua halaman | Aplikasi tidak memakai fitur yang butuh isolasi lintas-origin. Risiko rendah | Daffa Murtadha | Tinjauan mandiri, 11 Des 2026 | 2026-12-11 | 2027-03-11 |
+| EXC-001 | ZAP 10031 | Form login `/login` | False positive: input pengguna dirender ter-escape oleh WTForms dan Jinja, tag mentah tidak lolos. Bukti di TRIAGE-002 | Daffa Murtadha | Tinjauan mandiri, 12 Des 2026 | 2026-12-12 | 2027-03-12 |
+| EXC-002 | ZAP 90004 | Semua halaman | Aplikasi tidak memakai fitur yang butuh isolasi lintas-origin. Risiko rendah | Daffa Murtadha | Tinjauan mandiri, 12 Des 2026 | 2026-12-12 | 2027-03-12 |
 
 ## 2. Log triase
 
@@ -37,12 +37,12 @@ Dua pengecualian aktif, keduanya berisiko rendah.
 
 | Field | Isi |
 |---|---|
-| Tanggal | 11 Desember 2026 |
+| Tanggal | 12 Desember 2026 |
 | Sumber | ZAP Baseline 2.17.1 (digest `sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c`) |
 | Target | `http://web:8000`, Docker Compose lokal, data dummy |
 | Cakupan | 7 URL, **tanpa login**, lewat HTTP. Halaman terautentikasi (slip gaji, cuti) belum dipindai. HSTS dan flag `Secure` pada cookie belum teruji |
 | Hasil awal | FAIL 0, WARN 7, PASS 61 (`zap-baseline-initial-2026-12-11`) |
-| Hasil retest | FAIL 0, WARN 5, PASS 63 (`zap-baseline-retest-2026-12-11`) |
+| Hasil retest | FAIL 0, WARN 5, PASS 63 (`zap-baseline-retest-2026-12-12`) |
 
 | Alert | Awal → retest | Validity | Keputusan | Status |
 |---|---|---|---|---|
