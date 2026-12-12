@@ -162,7 +162,12 @@ def create_app(config_class=Config):
     @app.after_request
     def set_security_headers(response):
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none';"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
+        )
+        response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+        if request.endpoint != "static":
+            response.headers["Cache-Control"] = "no-store"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         if hasattr(g, "request_id"):
             response.headers["X-Request-ID"] = g.request_id
