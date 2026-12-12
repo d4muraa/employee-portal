@@ -1,0 +1,52 @@
+env:
+  contexts:
+  - excludePaths: []
+    name: baseline
+    urls:
+    - http://web:8000
+  parameters:
+    failOnError: true
+    progressToStdout: false
+jobs:
+- parameters:
+    enableTags: false
+    maxAlertsPerRule: 10
+  type: passiveScan-config
+- parameters:
+    maxDuration: 2
+    url: http://web:8000
+  type: spider
+- parameters:
+    maxDuration: 0
+  type: passiveScan-wait
+- parameters:
+    format: Long
+    summaryFile: /home/zap/zap_out.json
+  rules:
+  - action: IGNORE
+    customMessage: ''
+    id: 10031
+  - action: IGNORE
+    customMessage: ''
+    id: 90004
+  - action: INFO
+    customMessage: ''
+    id: 10111
+  - action: INFO
+    customMessage: ''
+    id: 10112
+  type: outputSummary
+- parameters:
+    reportDescription: ''
+    reportDir: /zap/wrk/
+    reportFile: reports/dast/zap-baseline-config-2026-12-11.html
+    reportTitle: ZAP Scanning Report
+    template: traditional-html
+  type: report
+- parameters:
+    reportDescription: ''
+    reportDir: /zap/wrk/
+    reportFile: reports/dast/zap-baseline-config-2026-12-11.json
+    reportTitle: ZAP Scanning Report
+    template: traditional-json
+  type: report
