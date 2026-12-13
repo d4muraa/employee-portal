@@ -9,7 +9,7 @@ Dua pengecualian aktif, keduanya berisiko rendah.
 | ID | Sumber | Lokasi | Alasan dan bukti | Pemilik | Peninjau | Dibuat | Kedaluwarsa |
 |---|---|---|---|---|---|---|---|
 | EXC-001 | ZAP 10031 | Form login `/login` | False positive: input pengguna dirender ter-escape oleh WTForms dan Jinja, tag mentah tidak lolos. Bukti di TRIAGE-002 | Daffa Murtadha | Tinjauan mandiri, 12 Des 2026 | 2026-12-12 | 2027-03-12 |
-| EXC-002 | ZAP 90004 | Semua halaman | Aplikasi tidak memakai fitur yang butuh isolasi lintas-origin. Risiko rendah | Daffa Murtadha | Tinjauan mandiri, 12 Des 2026 | 2026-12-12 | 2027-03-12 |
+| EXC-002 | ZAP 90004 | Semua halaman | Aplikasi Satu aturan ZAP (90004) yang mencakup tiga header: COEP, COOP, dan CORP. Aplikasi tidak memakai fitur yang butuh isolasi lintas-origin. Risiko rendah. Menambah COOP dan CORP `same-origin` adalah opsi hardening murah untuk nanti | Daffa Murtadha | Tinjauan mandiri, 12 Des 2026 | 2026-12-12 | 2027-03-12 |
 
 ## 2. Log triase
 
