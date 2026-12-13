@@ -142,6 +142,16 @@ jobs:
             zap-baseline.py -t http://web:8000 -m 2 -c zap-baseline.conf -I \
             -J zap-baseline.json -r zap-baseline.html
       
+      - name: Upload DAST results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dast-${{ github.sha }}
+          path: |
+            dast-work/zap-baseline.json
+            dast-work/zap-baseline.html
+            dast-work/zap.yaml
+      
       - name: Cleanup Docker Compose
         if: always()
         run: docker compose down -v
