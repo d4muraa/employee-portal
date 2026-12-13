@@ -63,6 +63,16 @@ jobs:
           exit-code: "1"
           severity: "CRITICAL,HIGH"
       
+      - name: Save Trivy config results (all severities)
+        if: always()
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: "config"
+          scan-ref: "."
+          format: "json"
+          output: "trivy-config.json"
+          exit-code: "0"
+      
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -73,6 +83,7 @@ jobs:
             bandit.json
             semgrep.json
             pip-audit.json
+            trivy-config.json
   
   container-security:
     needs: test-and-security
