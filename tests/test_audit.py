@@ -147,3 +147,13 @@ def test_leave_approve_logs_old_and_new_status(client, make_user, make_leave, ap
     assert approve_evt["old_status"] == "pending"
     assert approve_evt["new_status"] == "approved"
     assert approve_evt["http_status"] == 302
+
+def test_forbidden_event_uses_denied_result(client, make_user, caplog):
+    caplog.set_level(logging.INFO, logger="audit")
+    make_user("budi", "pw12345", "employee")
+    client.post("/login", data={"username": "budi", "password": "pw12345"})
+    assert client.get("/admin").status_code == 403
+    events = [json.loads(r.getMessage()) for r in caplog.records]
+    forbidden = [e for e in events if e["action"] == "authz.forbidden"]
+    assert forbidden, "authz.forbidden event not logged"
+    assert forbidden[-1]["result"] == "denied"

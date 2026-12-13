@@ -83,7 +83,7 @@ def create_app(config_class=Config):
 
     @app.errorhandler(403)
     def forbidden(e):
-        log_action("authz.forbidden", "failure", reason_code="forbidden", http_status=403)
+        log_action("authz.forbidden", "denied", reason_code="forbidden", http_status=403)
         return render_template(
             "error.html",
             code=403,
