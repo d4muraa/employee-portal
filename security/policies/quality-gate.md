@@ -16,11 +16,11 @@ Prinsip:
 | Finding Critical atau High pada SAST (Bandit severity medium ke atas, Semgrep `ERROR`) | **BLOCK** | Bandit `-ll`, Semgrep `--error` | Ditegakkan |
 | Kerentanan dependensi yang diketahui (SCA) | **BLOCK**, kecuali ada pengecualian tertulis | `pip-audit` | Ditegakkan (semua tingkat, tanpa pengecualian) |
 | CVE Critical atau High pada image, ada versi perbaikan | **BLOCK** | Trivy image `exit-code: 1`, `ignore-unfixed: true` | Ditegakkan |
-| CVE Critical atau High pada image, **belum ada** perbaikan | **TRIAGE**, catat sebagai risiko diterima dengan kedaluwarsa | Trivy dengan `ignore-unfixed: true` melewatkannya diam-diam | **Celah**: tidak tercatat otomatis |
+| CVE Critical atau High pada image, **belum ada** perbaikan | **TRIAGE**, catat sebagai risiko diterima dengan kedaluwarsa | Trivy image kedua tanpa `ignore-unfixed` (non-blocking); hasil `trivy-image.json` disimpan sebagai artifact | Tercatat otomatis; triase tetap manual |
 | Misconfiguration Critical atau High pada Dockerfile | **BLOCK** | Trivy config `exit-code: 1` | Ditegakkan |
 | Misconfiguration pada `compose.yaml` (DB terbuka, privileged, `docker.sock`, root, secret literal) | **BLOCK** | `tests/test_compose_policy.py` dijalankan pytest | Ditegakkan sebagian (hanya yang dicakup tes). Trivy tidak mencakup format Compose |
 | Tes utama atau regression test otorisasi dan rate limit gagal | **BLOCK** | pytest | Ditegakkan |
-| Finding Medium atau Low | **TIKET** dengan tanggal target, diprioritaskan berdasarkan konteks | Tidak ada | **Belum ditegakkan**: Trivy hanya dikonfigurasi untuk `CRITICAL,HIGH`, jadi Medium dan Low tidak dilaporkan |
+| Finding Medium atau Low | **TIKET** dengan tanggal target, diprioritaskan berdasarkan konteks | Trivy config dan image menyimpan semua severity sebagai JSON (non-blocking) | Tercatat sebagai artifact; tiket dan triase manual |
 | Scanner error, timeout, atau tidak berjalan | **BLOCK (fail safe)**, status *unknown* | Tiap langkah gagal bila scanner gagal; tidak ada `continue-on-error` | Ditegakkan |
 | False positive | **PENGECUALIAN terkontrol** (bagian 2) | Tidak ada berkas pengecualian | **Belum ada mekanismenya** |
 | DAST baseline (ZAP) terhadap staging | **BLOCK** bila terkonfirmasi dan memenuhi kebijakan, selain itu **TRIAGE**. WARN bawaan bukan otomatis pemblokir | Belum ada | Menunggu staging |
@@ -44,11 +44,10 @@ Pengecualian yang melewati tanggal kedaluwarsa dianggap tidak berlaku dan temuan
 
 ## 3. Celah yang diketahui (belum ditegakkan)
 
-- Belum ada berkas pengecualian atau mekanisme `.trivyignore` yang memuat kedaluwarsa.
-- Medium dan Low belum dilaporkan secara terstruktur.
-- CVE tanpa perbaikan pada image dilewati tanpa catatan (`ignore-unfixed: true`).
+- Kedaluwarsa pengecualian belum diperiksa otomatis. Daftar ada di `reports/triage/exceptions.md`, tetapi tanggalnya masih dicek manual.
 - Versi `bandit` dan `pip-audit` belum dikunci.
 - Provenance build (misalnya atestasi SLSA) belum ada. SBOM yang dihasilkan bukan bukti provenance.
-- Deploy, staging, dan DAST belum ada.
+- Staging persisten dan deployment record belum ada (lihat `docs/decisions.md`). DAST berjalan terhadap staging sementara di CI, tanpa login dan lewat HTTP.
+- Triase hasil Trivy (Medium, Low, dan CVE tanpa perbaikan) masih manual.
 
 Dokumen ini ditinjau kembali setiap fase berpindah atau saat langkah pipeline berubah.
