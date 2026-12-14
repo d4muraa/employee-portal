@@ -1,43 +1,27 @@
-<p align="center">
-  <img src="docs/assets/banner.svg" alt="Employee Portal Security Lifecycle" width="100%">
-</p>
+# Employee Portal Security Lifecycle
 
-A fictional HR application built to practise the software security lifecycle end to end: secure development, manual AppSec testing, DevSecOps, detection engineering, and controlled peer testing.
+A fictional HR application (Flask, PostgreSQL, Docker) used to practise the software security lifecycle: build it, break it on purpose, fix it, and gate it in CI.
 
-> **Status:** Phase 1 (Development) is complete and its evidence is in [`docs/evidence`](docs/evidence). Phase 2 (AppSec) is next.
-> All data is dummy data. Not for production use. The application UI is in Indonesian.
+[![CI & Security Checks](https://github.com/d4muraa/employee-portal/actions/workflows/ci.yml/badge.svg)](https://github.com/d4muraa/employee-portal/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/pytest-71%20passed-2e7d32) ![AppSec](https://img.shields.io/badge/AppSec-3%20findings%20closed-c0392b) ![Python](https://img.shields.io/badge/Python-3.13-0079d3)
 
-<p align="center">
-  <img src="docs/assets/roadmap.svg" alt="Roadmap: phase 1 complete, phase 2 next" width="100%">
-</p>
+**Contents:** [Architecture](#architecture) · [Results](#results) · [CI Pipeline](#ci-pipeline) · [Quick Start](#quick-start) · [Gaps](#gaps) · [Documentation](#documentation)
 
-## What is built
-
-| Area | Present in the code |
-|---|---|
-| Application | Flask app factory, SQLAlchemy models, Alembic migrations |
-| Authentication | Login, logout, hashed passwords, inactive-account check, session invalidation |
-| Authorization | Role checks plus object ownership checks, enforced on the server |
-| HR workflow | Profile, payslips (list and detail), leave requests with HR approve/reject and decision history |
-| Hardening | CSRF, security headers, login rate limits, generic login errors |
-| Telemetry | JSON Lines audit log on a persistent, rotated volume |
-| Delivery | Docker Compose with healthchecks, a one-shot migration container, and a non-superuser database role |
-| Tests | pytest suite covering auth, RBAC, IDOR, leave workflow, CSRF, rate limits, audit redaction, headers, and Compose policy |
-| Docs | ADRs, threat model, decisions log, and sanitised evidence |
-
-**Deferred to Phase 1b** ([ADR-001](docs/adr/001-defer-p1-features.md)): user administration, search, and uploads.
+> All accounts and data are dummy data. Not for production use. The application UI is in Indonesian.
 
 ## Architecture
 
-<p align="center">
-  <img src="docs/assets/architecture.svg" alt="Architecture: browser, web, db, migrate, audit volume, Wazuh planned" width="100%">
-</p>
+![Architecture](docs/assets/architecture.svg)
 
-- Only `127.0.0.1:8000` is published to the host. The database has no published port.
-- The `migrate` container applies the schema as the database owner, then exits. The `web` container starts afterwards and connects with a DML-only role (`portal_app`).
-- The browser is never trusted: every permission is re-checked on the server.
+| Component | Role | Details |
+|---|---|---|
+| `web` | Application | Flask on Gunicorn, non-root, bound to `127.0.0.1:8000` |
+| `db` | Data store | PostgreSQL 17, private network only |
+| `migrate` | One-shot schema migration | Runs as the database owner, then exits |
+| Audit volume | Security telemetry | JSON Lines, rotated at 10 MB with 5 backups |
 
-## Roles and permissions
+The application connects with a DML-only role (`portal_app`), and every permission is re-checked on the server.
+
+### Roles
 
 | Action | Employee | HR | Admin |
 |---|:-:|:-:|:-:|
@@ -48,20 +32,51 @@ A fictional HR application built to practise the software security lifecycle end
 | Approve or reject leave (never their own) | ❌ | ✅ | ❌ |
 | Open `/admin` | ❌ | ❌ | ✅ |
 
-## Security highlights
+## Results
+
+![AppSec findings](docs/assets/appsec-results.svg)
+
+Each vulnerability was introduced deliberately on a local, never-pushed `lab/vulnerable` branch to show that a test catches it.
+
+| ID | Finding | CVSS v3.1 | Root cause | Status | Report |
+|---|---|---|---|---|---|
+| APPSEC-001 | Broken object level authorization on payslips | 6.5 Medium | Query did not filter by owner | Closed | [Report](reports/appsec/APPSEC-001.md) |
+| APPSEC-002 | Vertical privilege escalation on leave approval | 6.5 Medium | Role list included `employee` | Closed | [Report](reports/appsec/APPSEC-002.md) |
+| APPSEC-003 | Stored XSS (HTML injection) in leave reason | 5.4 Medium | Jinja `\|safe` on user input | Closed | [Report](reports/appsec/APPSEC-003.md) |
+
+> **Limitation:** APPSEC-003 proves HTML injection only. Script execution, and whether the CSP would block it, was not tested.
+
+| Vulnerable | Fixed |
+|---|---|
+| ![Alice reads Bob's payslip](reports/appsec/assets/APPSEC-001_01_vulnerable_alice-reads-bob.png) | ![Alice gets 404](reports/appsec/assets/APPSEC-001_02_fixed_alice-gets-404.png) |
+| ![Markup rendered in HR view](reports/appsec/assets/APPSEC-003_01_vulnerable.png) | ![Markup shown as text](reports/appsec/assets/APPSEC-003_02_fixed.png) |
+
+## CI Pipeline
+
+![CI security pipeline](docs/assets/pipeline.svg)
+
+What blocks a build and what is only ticketed is written down in the [quality gate policy](security/policies/quality-gate.md).
+
+| Triage | Outcome |
+|---|---|
+| Debian CVEs in the image (76 High, 7 Critical) | Fixed by patching OS packages in the `Dockerfile` ([notes](docs/security-testing.md)) |
+| 6 CVEs in packages vendored inside `pip` | Fixed by removing `pip` from the runtime image ([TRIAGE-001](reports/triage/exceptions.md)) |
+| ZAP Baseline: 7 warnings | 5 after fixes; CSP, Permissions-Policy and caching resolved ([TRIAGE-002](reports/triage/exceptions.md)) |
+| Accepted exceptions | EXC-001 (false positive) and EXC-002 (low risk), both expire 2027-03-12 |
+
+## Security Controls
 
 | Control | Implementation |
 |---|---|
-| Access control | Server-side role checks; ownership checks on payslips against IDOR |
-| Leave decisions | HR only; nobody can decide their own request; atomic update prevents double decisions |
-| Passwords | scrypt hashes; CLI enforces a minimum of 8 characters |
-| Login | Per-account (5 per 10 min) and per-IP (20 per 10 min) rate limits; dummy hash check to reduce username enumeration by response timing |
-| Forms and sessions | Global CSRF protection; `HttpOnly`, `SameSite=Lax` cookies; `Secure` flag via `SESSION_COOKIE_SECURE` |
-| HTTP headers | `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, HSTS over HTTPS |
-| Audit trail | JSON Lines in UTC, including 401, 403, 429, and CSRF failures; no passwords or payslip amounts in logs |
-| Containers | App runs as non-root; the app uses a non-superuser database role; the database is not published to the host |
+| Access control | Server-side role checks and object ownership checks |
+| Leave decisions | HR only, no self-decision, atomic update against double decisions |
+| Passwords | scrypt hashes, minimum 8 characters in the CLI |
+| Login | Rate limits per account (5 per 10 min) and per IP (20 per 10 min), dummy hash against timing enumeration |
+| Sessions and forms | CSRF protection, `HttpOnly` and `SameSite=Lax` cookies, server-side session invalidation |
+| HTTP headers | CSP, Permissions-Policy, `nosniff`, Referrer-Policy, `no-store`, HSTS over HTTPS |
+| Audit trail | UTC JSON Lines with request ID, covering logins, payslip reads, leave actions, 401, 403, 429 and CSRF failures |
 
-## Quick start
+## Quick Start
 
 ```bash
 git clone https://github.com/d4muraa/employee-portal.git
@@ -69,7 +84,7 @@ cd employee-portal
 cp .env.example .env          # PowerShell: Copy-Item .env.example .env
 ```
 
-Fill in every empty value in `.env` (`SECRET_KEY`, `POSTGRES_PASSWORD`, `APP_DB_USER`, `APP_DB_PASSWORD`); the comments in the file show how to generate each one. Keep `SESSION_COOKIE_SECURE=false` for local HTTP and set it to `true` behind HTTPS. Then:
+Fill in every empty value in `.env` (the comments show how to generate each one). Keep `SESSION_COOKIE_SECURE=false` for local HTTP. Then:
 
 ```bash
 docker compose up --build -d
@@ -77,9 +92,9 @@ docker compose exec web python create_user.py     # repeat for each account
 docker compose exec web python seed_payslips.py   # needs users "Daffa" and "Budi"
 ```
 
-Open <http://127.0.0.1:8000>. A one-shot `migrate` container applies the migrations before `web` starts.
+Open <http://127.0.0.1:8000>.
 
-## Tests
+Run the tests:
 
 ```bash
 python -m venv .venv
@@ -88,54 +103,67 @@ pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest
 ```
 
-Recorded run: 65 tests passed on 2026-12-08 ([output](docs/evidence/pytest-2026-12-08.txt)).
+## Gaps
 
-## Evidence
+| Gap | Current state | Next step |
+|---|---|---|
+| Detection | Audit log is written but not shipped anywhere | Ingest it into Wazuh (Phase 4) |
+| DAST coverage | Unauthenticated, HTTP only; HSTS and the `Secure` cookie flag are untested | Scan authenticated pages over HTTPS |
+| Staging | Temporary stack on the CI runner; no deployment record | Closed VM in Phase 4 |
+| Rate limiting | Counters are in memory and reset on restart | Persistent storage |
+| Supply chain | `bandit` and `pip-audit` not pinned; no build provenance | Pin versions, consider SLSA |
+| Least privilege | Admin can view the leave list | Under review |
 
-Collected from a clean clone with an empty database on 2026-12-08, following only this README.
+Not yet measured: MTTD and MTTR.
 
-| Evidence | File |
-|---|---|
-| Test run | [`pytest-2026-12-08.txt`](docs/evidence/pytest-2026-12-08.txt) |
-| Container status (`db` and `web` healthy, no published database port) | [`compose-ps-2026-12-08.txt`](docs/evidence/compose-ps-2026-12-08.txt) |
-| Migrations applied from an empty database | [`migrate-log-2026-12-08.txt`](docs/evidence/migrate-log-2026-12-08.txt) |
+## Roadmap
 
-| Admin | HR | Employee |
-|:-:|:-:|:-:|
-| <img src="docs/evidence/login-admin-2026-12-08.png" alt="Admin dashboard" width="300"> | <img src="docs/evidence/login-hr-2026-12-08.png" alt="HR dashboard" width="300"> | <img src="docs/evidence/login-employee-2026-12-08.png" alt="Employee dashboard" width="300"> |
+| Phase | Scope | Status |
+|---|---|---|
+| 1. Development | Application, auth, RBAC, audit log, Docker | Done ([evidence](docs/evidence)) |
+| 2. AppSec | Manual testing, reports, regression tests | Done |
+| 3. DevSecOps | Security pipeline, SBOM, triage | Done, except persistent staging ([decision](docs/decisions.md)) |
+| 4. Purple Team | Attack simulation and Wazuh detection | Next |
+
+User administration, search and uploads are deferred ([ADR-001](docs/adr/001-defer-p1-features.md)).
 
 ## Documentation
 
-- [Architecture decisions (ADR-001, ADR-002)](docs/adr)
-- [Decisions log](docs/decisions.md)
-- [Initial threat model](docs/threat-model/initial-threat-model.md)
-- [Security testing notes](docs/security-testing.md)
-
-## Project layout
-
-```text
-app/                 Flask application (routes, models, templates, utilities)
-migrations/          Alembic migrations
-tests/               pytest suite
-docs/                ADRs, threat model, decisions log, evidence, assets
-infra/postgres/      Database initialisation
-.github/workflows/   CI workflow (Phase 3 groundwork)
-compose.yaml         App, database, and migration services
-Dockerfile           Non-root application image
-create_user.py       Create an account and profile from the CLI
-reset_password.py    Reset a password and invalidate old sessions
-seed_payslips.py     Load dummy payslips
+```
+├── app/              # Flask application
+├── tests/            # pytest suite
+├── reports/          # AppSec, DAST and triage reports
+├── security/         # Quality gate, Semgrep rule, ZAP config
+├── docs/             # ADRs, threat model, decisions, evidence
+├── migrations/       # Alembic migrations
+├── infra/postgres/   # Database initialisation
+└── .github/          # CI workflow
 ```
 
-## Known limitations
+- [Threat model](docs/threat-model/initial-threat-model.md)
+- [Decisions log](docs/decisions.md)
+- [Security testing notes](docs/security-testing.md)
 
-- The UI is minimal (plain HTML with basic styling).
-- Admin can view the leave list (read-only). Whether that fits least privilege is still under review.
-- Rate limit counters are kept in memory and reset on restart.
-- Audit logs survive container recreation but are not yet shipped anywhere (Wazuh comes in Phase 4).
-- `SESSION_COOKIE_SECURE` defaults to `false` for local development.
-- A GitHub Actions workflow exists as Phase 3 groundwork. Its results are not part of the Phase 1 evidence.
+## Lessons Learned
+
+- Hiding a button is not access control; the server has to refuse the request.
+- Login proves who the user is, not which object they may read.
+- A test is only evidence once it has failed against the vulnerable code.
+- A green pipeline means the defined checks passed, not that the application is free of bugs.
+- Scanner findings need triage before they become fixes or exceptions.
+
+## Tools
+
+Flask, PostgreSQL, Docker Compose, GitHub Actions, pytest, Bandit, Semgrep, pip-audit, Gitleaks, Trivy, Syft, OWASP ZAP
 
 ## Ethics
 
-Testing is performed only on environments I own or am authorized to test. All accounts and data are fictional.
+All testing was run against a local application with dummy data. Test only systems you own or are authorized to test.
+
+## Note on AI Assistance
+
+This project was developed with AI assistance (Claude) for research, troubleshooting, and documentation structuring. All hands-on execution (running commands, interpreting results, debugging failures, and making operational decisions) was performed directly by the author.
+
+## Author
+
+Daffa Murtadha, D4 Rekayasa Keamanan Siber, Politeknik Negeri Batam.
