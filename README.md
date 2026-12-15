@@ -143,7 +143,7 @@ User administration, search and uploads are deferred ([ADR-001](docs/adr/001-def
 - [Threat model](docs/threat-model/initial-threat-model.md)
 - [Decisions log](docs/decisions.md)
 - [Security testing notes](docs/security-testing.md)
-- [Phase 4 — Wazuh SIEM Integration](reports/wazuh/integration.md)
+- [Wazuh SIEM Integration](reports/wazuh/integration.md)
 
 ## Lessons Learned
 
