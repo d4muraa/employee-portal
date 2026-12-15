@@ -1,0 +1,50 @@
+<group name="employee-portal,">
+  <rule id="100200" level="0">
+    <if_sid>86600</if_sid>
+    <field name="schema_version">1</field>
+    <description>Employee Portal JSON audit event</description>
+  </rule>
+
+  <rule id="100201" level="7">
+    <if_sid>100200</if_sid>
+    <field name="event_type">authentication</field>
+    <field name="result">failure</field>
+    <description>Employee Portal: failed authentication</description>
+  </rule>
+
+  <rule id="100202" level="8">
+    <if_sid>100200</if_sid>
+    <field name="result">denied</field>
+    <description>Employee Portal: access denied / authorization failure</description>
+  </rule>
+
+  <rule id="100203" level="10">
+    <if_sid>100200</if_sid>
+    <field name="http_status">429</field>
+    <description>Employee Portal: rate limit triggered (429)</description>
+  </rule>
+
+  <rule id="100204" level="8">
+    <if_sid>100200</if_sid>
+    <field name="http_status">403</field>
+    <description>Employee Portal: forbidden access (403)</description>
+  </rule>
+
+  <rule id="100205" level="3">
+    <if_sid>100200</if_sid>
+    <action>auth.login.success</action>
+    <description>Employee Portal: successful login</description>
+  </rule>
+
+  <rule id="100206" level="3">
+    <if_sid>100200</if_sid>
+    <field name="event_type">payslip</field>
+    <description>Employee Portal: payslip access</description>
+  </rule>
+
+  <rule id="100207" level="3">
+    <if_sid>100200</if_sid>
+    <field name="event_type">profile</field>
+    <description>Employee Portal: profile activity</description>
+  </rule>
+</group>
