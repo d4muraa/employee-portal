@@ -107,7 +107,7 @@ python -m pytest
 
 | Gap | Current state | Next step |
 |---|---|---|
-| Detection | Audit log is written but not shipped anywhere | Ingest it into Wazuh (Phase 4) |
+| Detection | Audit log is ingested into Wazuh (Phase 4) | Tune correlation rules and alerting |
 | DAST coverage | Unauthenticated, HTTP only; HSTS and the `Secure` cookie flag are untested | Scan authenticated pages over HTTPS |
 | Staging | Temporary stack on the CI runner; no deployment record | Closed VM in Phase 4 |
 | Rate limiting | Counters are in memory and reset on restart | Persistent storage |
@@ -123,7 +123,7 @@ Not yet measured: MTTD and MTTR.
 | 1. Development | Application, auth, RBAC, audit log, Docker | Done ([evidence](docs/evidence)) |
 | 2. AppSec | Manual testing, reports, regression tests | Done |
 | 3. DevSecOps | Security pipeline, SBOM, triage | Done, except persistent staging ([decision](docs/decisions.md)) |
-| 4. Purple Team | Attack simulation and Wazuh detection | Next |
+| 4. Purple Team | Attack simulation and Wazuh detection | Done ([report](reports/wazuh/integration.md)) |
 
 User administration, search and uploads are deferred ([ADR-001](docs/adr/001-defer-p1-features.md)).
 

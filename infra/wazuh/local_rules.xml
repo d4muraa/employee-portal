@@ -1,3 +1,14 @@
+<group name="custom,recon,">
+  <rule id="100100" level="7">
+    <if_sid>80700</if_sid>
+    <field name="audit.type">SYSCALL</field>
+    <description>Possible network connection detected via auditd monitoring - potential port scan</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+  </rule>
+</group>
+
 <group name="employee-portal,">
   <rule id="100200" level="0">
     <if_sid>86600</if_sid>
