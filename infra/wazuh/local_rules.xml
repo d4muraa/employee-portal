@@ -47,4 +47,13 @@
     <field name="event_type">profile</field>
     <description>Employee Portal: profile activity</description>
   </rule>
+
+  <rule id="100210" level="12" frequency="5" timeframe="120">
+    <if_matched_sid>100201</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <description>Employee Portal: possible brute force (multiple failed logins)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
 </group>
