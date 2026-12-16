@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, request, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
 from app import db
@@ -102,6 +102,14 @@ def my_profile():
         )
         flash("Profil diperbarui.")
         return redirect(url_for("employee.my_profile"))
+    if request.method == "GET":
+        log_action(
+            "profile.view",
+            "success",
+            object_type="employee_profile",
+            object_id=str(profile.id) if profile is not None else str(current_user.id),
+            http_status=200,
+        )
     return render_template("profile.html", profile=profile, form=form)
 
 @employee_bp.route("/payslips")
