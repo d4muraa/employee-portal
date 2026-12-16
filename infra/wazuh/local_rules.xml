@@ -67,4 +67,23 @@
       <id>T1110</id>
     </mitre>
   </rule>
+
+  <rule id="100211" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>100206</if_matched_sid>
+    <same_field>actor_id</same_field>
+    <description>Employee Portal: possible payslip enumeration (multiple payslip accesses)</description>
+    <mitre>
+      <id>T1213</id>
+    </mitre>
+  </rule>
+
+  <rule id="100212" level="7">
+    <if_sid>100207</if_sid>
+    <action>profile.update</action>
+    <field name="result">success</field>
+    <description>Employee Portal: profile or privilege modification</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
 </group>

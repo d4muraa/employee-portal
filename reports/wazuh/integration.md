@@ -71,6 +71,8 @@ Existing lab group `custom,recon` (`100100`) is kept.
 | 100206 | 3 | `event_type=payslip` | View employee payslips | Sensitive data access |
 | 100207 | 3 | `event_type=profile` | View/update profile | Profile activity audit |
 | 100210 | 12 | 5x rule 100201 in 120s, same `src_ip` | Brute force login | Correlation / MITRE T1110 |
+| 100211 | 10 | 5x rule 100206 in 120s, same `actor_id` | Payslip enumeration | Data exfiltration / T1213 |
+| 100212 | 7 | `action=profile.update`, `result=success` | Profile/privilege modification | Account manipulation / T1098 |
  
  
 ## 5. Verification Scenarios
