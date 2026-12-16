@@ -1,14 +1,3 @@
-<group name="custom,recon,">
-  <rule id="100100" level="7">
-    <if_sid>80700</if_sid>
-    <field name="audit.type">SYSCALL</field>
-    <description>Possible network connection detected via auditd monitoring - potential port scan</description>
-    <mitre>
-      <id>T1046</id>
-    </mitre>
-  </rule>
-</group>
-
 <group name="employee-portal,">
   <rule id="100200" level="0">
     <if_sid>86600</if_sid>
@@ -23,7 +12,7 @@
     <description>Employee Portal: failed authentication</description>
   </rule>
 
-  <rule id="100202" level="8">
+  <rule id="100202" level="6">
     <if_sid>100200</if_sid>
     <field name="result">denied</field>
     <description>Employee Portal: access denied / authorization failure</description>
@@ -35,7 +24,7 @@
     <description>Employee Portal: rate limit triggered (429)</description>
   </rule>
 
-  <rule id="100204" level="8">
+  <rule id="100204" level="9">
     <if_sid>100200</if_sid>
     <field name="http_status">403</field>
     <description>Employee Portal: forbidden access (403)</description>
@@ -55,7 +44,7 @@
 
   <rule id="100207" level="3">
     <if_sid>100200</if_sid>
-    <field name="event_type">profile</field>
+    <action>profile.view</action>
     <description>Employee Portal: profile activity</description>
   </rule>
 
@@ -78,12 +67,24 @@
   </rule>
 
   <rule id="100212" level="7">
-    <if_sid>100207</if_sid>
+    <if_sid>100200</if_sid>
     <action>profile.update</action>
     <field name="result">success</field>
     <description>Employee Portal: profile or privilege modification</description>
     <mitre>
       <id>T1098</id>
     </mitre>
+  </rule>
+
+  <rule id="100213" level="7">
+    <if_sid>100200</if_sid>
+    <action>security.csrf_failed</action>
+    <description>Employee Portal: CSRF token failure</description>
+  </rule>
+
+  <rule id="100214" level="7">
+    <if_sid>100200</if_sid>
+    <action>auth.unauthorized</action>
+    <description>Employee Portal: unauthorized access (401)</description>
   </rule>
 </group>
