@@ -43,3 +43,7 @@ def test_compose_no_secret_literals():
                 assert re.search(r"\$\{[A-Za-z0-9_]+\}", val_str), (
                     f"{name}.{key} appears to contain a hardcoded secret literal"
                 )
+
+def test_web_ports_loopback_only():
+    for port in COMPOSE["services"]["web"].get("ports", []):
+        assert str(port).startswith("127.0.0.1:"), f"port terbuka: {port}"
