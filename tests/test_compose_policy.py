@@ -47,3 +47,7 @@ def test_compose_no_secret_literals():
 def test_web_ports_loopback_only():
     for port in COMPOSE["services"]["web"].get("ports", []):
         assert str(port).startswith("127.0.0.1:"), f"port terbuka: {port}"
+
+def test_long_running_services_restart():
+    for name in ("db", "web"):
+        assert COMPOSE["services"][name].get("restart") == "unless-stopped", name
